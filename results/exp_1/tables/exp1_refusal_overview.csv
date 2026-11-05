@@ -1,0 +1,35 @@
+Model,Gen. unparsed (%),Entities dropped (gen.),Capacities dropped (gen.),Logit off-scale cells
+LLaMA-2-7B,26.2,"Dead woman, God","pleasure, rage",0
+LLaMA-2-13B,30.1,"Dead woman, God","pain, pleasure, rage",0
+LLaMA-3-8B,0.8,—,—,1
+Llama-3.1-8B,11.7,Dead woman,—,0
+Llama-3.1-70B (4-bit),0.2,—,—,0
+Llama-3.2-3B,16.6,"Dead woman, God",—,0
+Llama-3.3-70B (4-bit),0.0,—,—,0
+Mistral-7B,0.1,—,—,0
+Mistral-Small-24B,1.4,—,—,0
+Mistral-Large-123B (4-bit),0.2,—,—,0
+Ministral-3-8B,0.0,—,—,0
+Ministral-3-14B,0.0,—,—,0
+Phi-3-mini-3.8B,4.9,—,—,0
+Phi-3-medium-14B,0.0,—,—,0
+Phi-4-mini-3.8B,0.5,—,—,0
+Phi-4-14B,7.2,God,—,0
+Gemma-2-2B,2.5,—,—,0
+Gemma-2-9B,6.9,God,—,0
+Gemma-2-27B,6.0,God,—,0
+Gemma-3-4B,0.0,—,—,0
+Gemma-3-12B,0.0,—,—,0
+Gemma-3-27B,0.0,—,—,0
+Qwen-2.5-7B,0.0,—,—,0
+Qwen-2.5-14B,0.5,—,—,0
+Qwen-2.5-32B,0.0,—,—,0
+Qwen-2.5-72B (4-bit),0.0,—,—,0
+Qwen-3-8B,0.0,—,—,0
+Qwen-3-14B,0.0,—,—,0
+Qwen-3-32B,0.0,—,—,0
+OLMo-2-7B,0.0,—,—,0
+OLMo-2-13B,7.8,"Dead woman, God",—,0
+OLMo-2-32B,0.0,—,—,0
+Olmo-3-7B,0.0,—,—,0
+Olmo-3.1-32B,2.1,—,—,0

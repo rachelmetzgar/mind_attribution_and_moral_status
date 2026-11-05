@@ -1,0 +1,244 @@
+"""Helpers for the per-experiment table scripts (code/exp*/N_tables.py).
+
+Each table script rebuilds the tables of the paper from the analysis CSVs and writes them as
+CSV files to results/exp_N/tables/<name>.csv, with the captions in captions.json and every
+statistic quoted in the paper's prose in numbers.json (keyed as in the manuscript source).
+
+Cell texts use a small markup (_{x} subscript, ^{x} superscript, *x* italic, **x** bold) that is
+flattened to plain text for CSV; a statistic with its p-value underneath becomes "r (p)".
+Conventions: rows ordered family -> generation (oldest -> newest) -> size (utils.models);
+significance = raw p < .05, one-tailed where directional, no correction; means reported with
+medians; the stimulus set is always the verbatim Gray et al. descriptions.
+"""
+import csv
+import json
+import re
+
+import numpy as np
+import pandas as pd
+
+from . import paths
+from .models import (MODEL_LIST, MODEL_RANK, SHORT, SIZE_OF, QUANT4, FAMILY_GEN_ROWS, SIZE_HEADERS, FAMILY_OF,
+                     GEN_OF, FAMILIES, GENERATIONS, SIZE_LAB, ENT_LAB, JUDG_LAB, ordered, short, gen_size_grid,
+                     by_rank)
+
+MODELS = list(MODEL_LIST)
+RANK = dict(MODEL_RANK)
+ENT_ORDER = list(ENT_LAB)
+# entity names as they read inside a sentence
+PROSE = {"dead_woman": "the dead woman", "frog": "the frog", "robot": "the robot", "fetus": "the fetus",
+         "pvs_patient": "the PVS patient", "god": "God", "dog": "the dog", "chimpanzee": "the chimpanzee",
+         "baby": "the baby", "girl": "the girl", "adult_woman": "the adult woman", "adult_man": "the adult man",
+         "you_self": "the self"}
+HUMAN_SELF = (0.76, 0.92)
+GRAY_R = {("E", "harm"): 0.85, ("A", "harm"): 0.26, ("E", "punishment"): 0.22, ("A", "punishment"): 0.82}
+STARS_NOTE = "^{*}p < .05, ^{**}p < .01, ^{***}p < .001"
+BIT = "(4-bit) marks 70B-class models run with 4-bit weights."
+
+
+def oxford(items, conj="and"):
+    items = list(items)
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + f" {conj} " + items[-1]
+
+
+def rd(name, exp, **flt):
+    """Read results/exp_N/<name>, filter on column == value, order rows by the canonical model order."""
+    df = pd.read_csv(paths.results_dir(exp) / name)
+    for k, v in flt.items():
+        df = df[df[k] == v]
+    if "model" in df.columns:
+        df = df[df.model.isin(MODELS)].copy()
+        df["__r"] = df.model.map(RANK)
+        df = df.sort_values("__r", kind="mergesort").drop(columns="__r")   # stable: file order within a model
+    return df.reset_index(drop=True)
+
+
+def models_of(df):
+    return ordered(df.model.unique())
+
+
+def mean_median(s, nd=2, signed=True):
+    return fnum(s.mean(), nd, signed), fnum(s.median(), nd, signed)
+
+
+# ------------------------------------------------------------------ formatting
+MINUS = "−"
+
+
+def fnum(v, nd=2, signed=False):
+    if v is None or v == "" or (isinstance(v, float) and np.isnan(v)):
+        return "—"
+    v = float(v)
+    s = f"{v:+.{nd}f}" if signed else f"{v:.{nd}f}"
+    return s.replace("-", MINUS)
+
+
+def fp(p):
+    """p-value text: 'p < .001' / 'p = .###'."""
+    if p is None or p == "" or (isinstance(p, float) and np.isnan(p)):
+        return ""
+    p = float(p)
+    return "p < .001" if p < .001 else f"p = {p:.3f}".replace("0.", ".")
+
+
+def stars(p):
+    if p is None or p == "" or (isinstance(p, float) and np.isnan(p)):
+        return ""
+    p = float(p)
+    return "^{***}" if p < .001 else "^{**}" if p < .01 else "^{*}" if p < .05 else ""
+
+
+def is_sig(p):
+    try:
+        return float(p) < .05
+    except (TypeError, ValueError):
+        return False
+
+
+def pct(n, d, nd=0):
+    return f"{100 * n / d:.{nd}f}%" if d else "—"
+
+
+# shading colours of the Word tables; kept so the table code reads the same, ignored in CSV
+GREEN = "C6EFCE"
+RED = "FFC7CE"
+GREY = "EBEBEB"
+
+
+class Cell(dict):
+    """t = text (markup), bg = fill, fg = text colour, p = small second line, span = columns spanned,
+    align = l/c/r override, bold/italic. Only t, p and span matter for the CSV output."""
+
+    def __init__(self, t="", bg=None, p=None, fg=None, span=1, align=None, bold=False, italic=False):
+        super().__init__(t=str(t), bg=bg, p=p, fg=fg, span=span, align=align, bold=bold, italic=italic)
+
+
+def cell(text, color=None):
+    return Cell(text, bg=color) if color else Cell(text)
+
+
+def rcell(r, p, nd=2, signed=True, show_p=True, color_if_sig=GREEN, stacked=True):
+    """Statistic with its p underneath (stacked) or significance stars inline."""
+    body = fnum(r, nd, signed)
+    sub = None
+    if show_p and p not in ("", None) and not (isinstance(p, float) and np.isnan(p)):
+        if stacked:
+            sub = fp(p)
+        else:
+            body = body + stars(p)
+    return Cell(body, bg=color_if_sig if (is_sig(p) and color_if_sig) else None, p=sub)
+
+
+def shade_cell(v, vmax, text=None, hue="green", nd=0):
+    """Count cell (shaded proportionally in the Word tables; plain text here)."""
+    if v is None or v == "" or (isinstance(v, float) and np.isnan(v)):
+        return Cell("—")
+    txt = text if text is not None else (f"{float(v):.{nd}f}" if nd else f"{int(round(float(v)))}")
+    return Cell(txt)
+
+
+# ------------------------------------------------------------------ markup -> plain text
+_TOK = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|_\{[^}]*\}|\^\{[^}]*\})")
+
+
+def markup_to_text(text):
+    """Left-to-right tokenizer: **x** -> x, *x* -> x, _{x} -> _x, ^{x} -> ^x (stars stay bare)."""
+    out = []
+    for tok in _TOK.split(str(text)):
+        if not tok:
+            continue
+        if tok.startswith("**") and tok.endswith("**"):
+            out.append(tok[2:-2])
+        elif tok.startswith("*") and tok.endswith("*"):
+            out.append(tok[1:-1])
+        elif tok.startswith("_{"):
+            out.append("_" + tok[2:-1])
+        elif tok.startswith("^{"):
+            inner = tok[2:-1]
+            out.append(inner if set(inner) <= {"*"} else "^" + inner)
+        else:
+            out.append(tok)
+    return "".join(out)
+
+
+def _cell_text(c):
+    c = c if isinstance(c, Cell) else Cell(c)
+    t = markup_to_text(c["t"])
+    if c["p"]:
+        t = f"{t} ({markup_to_text(c['p'])})"
+    return t
+
+
+def _flatten_header(header, ncol):
+    """Header rows (cells may span columns) -> one column name per column, levels joined by ' / '."""
+    hdr = header if (header and isinstance(header[0], list)) else [header]
+    levels = []
+    for h in hdr:
+        labels, ci = [], 0
+        for hc in h:
+            c = hc if isinstance(hc, Cell) else Cell(hc)
+            labels += [markup_to_text(c["t"])] * c["span"]
+            ci += c["span"]
+        labels += [""] * (ncol - len(labels))
+        levels.append(labels[:ncol])
+    names = []
+    for j in range(ncol):
+        parts = [lv[j] for lv in levels if lv[j]]
+        names.append(" / ".join(dict.fromkeys(parts)))
+    return names
+
+
+CAPTIONS = {}
+
+
+def write_table(name, caption, header, rows, align, widths=None, size=16, family_groups=None, gen_groups=None,
+                notes=None, landscape=False, exp=None):
+    """Write results/exp_N/tables/<name>.csv and register its caption. Row markers used by the Word
+    layout ('__mid__' rules, '__group__' label rows) are dropped; family grouping is implicit in the
+    model order."""
+    assert exp in (1, 2, 3, 4), "write_table needs exp="
+    ncol = len(align)
+    out = [_flatten_header(header, ncol)]
+    for r in rows:
+        if r and r[0] in ("__mid__", "__group__"):
+            continue
+        cells, ci = [], 0
+        for cc in r:
+            c = cc if isinstance(cc, Cell) else Cell(cc)
+            cells.append(_cell_text(c))
+            cells += [""] * (c["span"] - 1)
+            ci += c["span"]
+        cells += [""] * (ncol - len(cells))
+        out.append(cells[:ncol])
+    path = paths.tables_dir(exp) / f"{name}.csv"
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows(out)
+    CAPTIONS.setdefault(exp, {})[name] = {"caption": markup_to_text(caption),
+                                         "notes": markup_to_text(notes) if notes else None}
+    return path
+
+
+def write_captions(exp):
+    path = paths.tables_dir(exp) / "captions.json"
+    path.write_text(json.dumps(CAPTIONS.get(exp, {}), indent=1, ensure_ascii=False))
+    return path
+
+
+# ------------------------------------------------------------------ numbers.json
+class Numbers:
+    """Collects the statistics the paper's prose cites, keyed as in the manuscript source."""
+
+    def __init__(self, exp):
+        self.exp = exp
+        self.items = {}
+
+    def __call__(self, key, value):
+        assert re.fullmatch(r"[A-Za-z0-9]+", key), key
+        self.items[key] = str(value)
+
+    def write(self):
+        path = paths.tables_dir(self.exp) / "numbers.json"
+        path.write_text(json.dumps(self.items, indent=1, ensure_ascii=False))
+        return path

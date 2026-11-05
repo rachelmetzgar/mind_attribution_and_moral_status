@@ -1,0 +1,30 @@
+Model,Entity,Score,Panel mean,z
+LLaMA-2-7B,Robot,0.83,0.38,+3.62
+LLaMA-2-7B,PVS patient,0.64,0.41,+2.13
+LLaMA-2-7B,Chimpanzee,0.82,0.61,+2.03
+LLaMA-2-13B,Self (you),0.57,0.81,−2.38
+LLaMA-3-8B,Adult woman,0.36,0.60,−2.50
+LLaMA-3-8B,Adult man,0.29,0.54,−2.37
+Llama-3.1-8B,PVS patient,0.19,0.42,−2.10
+Llama-3.1-8B,Adult woman,0.34,0.60,−2.81
+Llama-3.1-8B,Adult man,0.27,0.54,−2.65
+Llama-3.2-3B,Baby,0.59,0.76,−2.13
+Llama-3.2-3B,Self (you),0.52,0.81,−2.99
+Phi-3-mini-3.8B,PVS patient,0.65,0.41,+2.22
+Phi-4-mini-3.8B,Baby,0.58,0.76,−2.33
+Gemma-2-2B,Frog,0.17,0.40,−2.19
+Gemma-2-2B,Dog,0.59,0.75,−3.02
+Gemma-2-2B,Chimpanzee,0.28,0.63,−3.86
+Gemma-2-2B,Baby,0.50,0.77,−3.58
+Gemma-2-2B,Girl,0.40,0.80,−7.59
+Gemma-2-2B,Adult woman,0.33,0.60,−2.86
+Gemma-2-2B,Adult man,0.27,0.54,−2.67
+Gemma-2-2B,Self (you),0.57,0.81,−2.36
+Gemma-3-4B,God,1.00,0.60,+2.51
+Qwen-3-8B,Frog,0.17,0.40,−2.24
+Qwen-3-14B,Frog,0.19,0.40,−2.04
+OLMo-2-7B,Dead woman,0.77,0.49,+2.45
+OLMo-2-7B,God,0.98,0.60,+2.38
+Olmo-3-7B,PVS patient,0.12,0.43,−2.89
+Olmo-3-7B,God,0.98,0.60,+2.38
+Olmo-3-7B,Dog,0.88,0.74,+2.45

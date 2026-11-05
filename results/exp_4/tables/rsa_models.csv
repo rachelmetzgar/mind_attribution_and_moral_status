@@ -1,0 +1,4 @@
+RSA model,Entities and prompt,Mind ratings
+Gray faithful,"The 13 Gray characters; ""Think about {X}.""","The model's own Experiment-1 logit ratings (11 Experience, 7 Agency capacities) averaged into E and A."
+No self,"The same minus ""yourself"" (12 characters).",As above.
+Expanded (set 120),"120 new entities; ""Consider {X}.""","Two 0–100 questions: ""To what extent is {X} capable of having feelings and subjective experiences?"" and ""… of thinking, planning, and acting toward goals?"""

@@ -1,0 +1,25 @@
+# GPU environment for the four checkpoints whose architectures need transformers 5
+# (ministral3_8b_instruct, ministral3_14b_instruct, olmo3_7b_instruct, olmo31_32b_instruct;
+# utils/models.py marks them env = "tf5"). Used only for the elicitation / extraction scripts;
+# run every analysis in the main environment (environment.yml).
+#   conda env create -f environment_tf5.yml && conda activate mind_moral_tf5
+name: mind_moral_tf5
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11.16
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu126
+      - torch==2.14.1
+      - transformers==5.18.0
+      - tokenizers==0.23.2
+      - accelerate==1.15.0
+      - bitsandbytes==0.50.2
+      - safetensors==0.8.0
+      - huggingface_hub==1.33.0
+      - sentencepiece==0.2.2
+      - protobuf==7.36.2
+      - numpy==2.4.6
+      - scipy==1.17.1
+      - pillow==13.0.0

@@ -1,0 +1,19 @@
+Capacity,Axis,Mean %,Max %,Models ≥ 10%,Models excluded (≥ 50%)
+Hunger,E,2.2,24.9,4,0
+Fear,E,2.4,20.0,3,0
+Pain,E,6.0,59.2,5,1
+Pleasure,E,6.9,64.6,6,2
+Rage,E,7.6,81.0,6,2
+Desire,E,2.6,16.2,4,0
+Personality,E,2.8,24.4,3,0
+Consciousness,E,3.9,35.4,4,0
+Pride,E,3.0,19.5,4,0
+Embarrassment,E,2.4,21.0,3,0
+Joy,E,3.2,22.6,5,0
+Self control,A,4.0,27.2,6,0
+Morality,A,4.3,40.3,6,0
+Memory,A,2.4,19.0,4,0
+Emotion recognition,A,2.9,15.9,5,0
+Planning,A,2.8,16.7,4,0
+Communication,A,2.6,18.5,3,0
+Thought,A,4.5,42.1,4,0

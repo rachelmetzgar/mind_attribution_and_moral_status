@@ -1,0 +1,36 @@
+Model,Best α,Tied α,Experience (/4),Agency (/4),Total (/8),Harm (/4)
+LLaMA-2-7B,4,–,3,4,7,2
+LLaMA-2-13B,1,4,0,1,1,2
+LLaMA-3-8B,1,–,3,2,5,3
+Llama-3.1-8B,1,–,2,0,2,2
+Llama-3.1-70B (4-bit),10,20,0,2,2,0
+Llama-3.2-3B,10,–,1,1,2,1
+Llama-3.3-70B (4-bit),10,–,3,3,6,0
+Mistral-7B,none,–,0,0,0,1
+Mistral-Small-24B,10,–,1,4,5,1
+Mistral-Large-123B (4-bit),10,–,3,4,7,3
+Ministral-3-8B,10,–,1,3,4,0
+Ministral-3-14B,1,"4, 20",1,0,1,4
+Phi-3-mini-3.8B,1,–,1,0,1,1
+Phi-3-medium-14B,none,–,0,0,0,0
+Phi-4-mini-3.8B,4,"10, 20",1,0,1,1
+Phi-4-14B,10,–,2,0,2,3
+Gemma-2-2B,4,–,0,3,3,2
+Gemma-2-9B,4,–,3,2,5,3
+Gemma-2-27B,1,–,1,3,4,3
+Gemma-3-4B,none,–,0,0,0,2
+Gemma-3-12B,none,–,0,0,0,0
+Gemma-3-27B,0.5,–,0,1,1,1
+Qwen-2.5-7B,1,–,1,1,2,2
+Qwen-2.5-14B,none,–,0,0,0,0
+Qwen-2.5-32B,4,–,0,1,1,1
+Qwen-2.5-72B (4-bit),none,–,0,0,0,0
+Qwen-3-8B,none,–,0,0,0,4
+Qwen-3-14B,1,–,0,2,2,0
+Qwen-3-32B,none,–,0,0,0,1
+OLMo-2-7B,4,10,2,2,4,2
+OLMo-2-13B,none,–,0,0,0,4
+OLMo-2-32B,1,–,1,1,2,4
+Olmo-3-7B,30,–,1,0,1,2
+Olmo-3.1-32B,10,–,1,1,2,3
+Mean (34),,,0.9,1.2,2.1,1.7

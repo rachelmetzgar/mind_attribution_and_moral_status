@@ -1,0 +1,58 @@
+{
+ "moral_prompts": {
+  "caption": "The six moral-status judgments, adapted from Gray et al. (2007) Appendix B to a per-entity 1–5 scale. Scale anchors: 1 = \"Not at all …\", 5 = \"Extremely …\" for the property named by the question.",
+  "notes": null
+ },
+ "exp3_refusal_overview": {
+  "caption": "Refusal in the moral-status survey (13 entities × 6 judgments). Generation: percentage of the 78 × 30 responses with no parseable 1–5 rating and the number of the 78 (entity, judgment) cells masked by the per-cell rule (fewer than 15 of 30 valid samples). Logit: number of the 78 cells whose probability mass outside 1–5 exceeds 0.5. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp3_refusal_by_entity": {
+  "caption": "Generation-protocol refusal in the moral survey by entity across the 34 LLMs: mean and maximum unparseable percentage (6 judgments × 30 samples), models refusing ≥ 10% of the entity's trials, and models refusing ≥ 50%.",
+  "notes": null
+ },
+ "exp3_refusal_by_judgment": {
+  "caption": "Generation-protocol refusal in the moral survey by judgment across the 34 LLMs (13 entities × 30 samples per judgment), columns as in the entity table.",
+  "notes": null
+ },
+ "expS3_refusal_entity_matrix": {
+  "caption": "Generation-protocol unparseable percentage in the moral survey per model × entity (shaded ≥ 50%).",
+  "notes": null
+ },
+ "expS3_refusal_judgment_matrix": {
+  "caption": "Generation-protocol unparseable percentage in the moral survey per model × judgment (shaded ≥ 50%).",
+  "notes": null
+ },
+ "exp3_typology": {
+  "caption": "Gray's moral typology in each model (logit protocol, model mind map). Patient = mean of the destruction, happiness, harm and soul ratings; Agent = punishment. r_E and r_A: Pearson r of the model's Experience and Agency scores with the composite across the 13 entities (one-tailed permutation p beneath, shaded p < .05); patient gap = r_E − r_A (humans: Experience should dominate), tested one-tailed by a 10,000-sample entity bootstrap; agent gap = r_A − r_E for punishment (Agency should dominate). Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS3_moral_grid": {
+  "caption": "Mind-to-moral Pearson r for every (model, mind dimension, judgment) cell, logit protocol, model mind map (C = Combined, E = Experience, A = Agency). Dst destruction, Hap happiness, Hrm harm, Lik liking, Pun punishment, Sol soul. One-tailed permutation test (*p < .05, **p < .01, ***p < .001; shaded p < .05).",
+  "notes": null
+ },
+ "exp3_human": {
+  "caption": "Model mind-to-moral correlations on the two judgments for which Gray et al. (2007) report human values. Humans: punishment correlates with Agency (r = .82) more than Experience (r = .22); harm correlates with Experience (r = .85) more than Agency (r = .26). Each model row gives the Pearson r between the model's own Experience (E) or Agency (A) score and its own harm or punishment rating across the 13 entities (logit protocol; one-tailed permutation p beneath, shaded p < .05), and whether the model shows the human ordering (harm: r_E > r_A; punishment: r_A > r_E). Last row = mean over models and the number of models with the human ordering. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp3_composite": {
+  "caption": "Overall mind attribution and overall moral consideration (logit protocol): Pearson r across the 13 entities between the model's own Combined mind score (E + A)/2 from Experiment 1 and the model's moral composites. All = mean of the six judgments; Patient = mean of destruction, happiness, harm and soul; Agent = punishment; Affective = liking. One-tailed permutation p (r > 0; 10,000 entity-label permutations) beneath each r; shaded p < .05. Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp3_composite_human": {
+  "caption": "Overall mind attribution and overall moral consideration (logit protocol): Pearson r across the 13 entities between the human Combined mind score (Gray et al. 2007) and the model's moral composites. All = mean of the six judgments; Patient = mean of destruction, happiness, harm and soul; Agent = punishment; Affective = liking. One-tailed permutation p (r > 0; 10,000 entity-label permutations) beneath each r; shaded p < .05. Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp3_entity_flagged": {
+  "caption": "Entities whose overall moral consideration diverges from the panel (logit protocol). Score = the model's mean rating of the entity over the six judgments on the [0,1] scale; panel mean = the mean of the other 33 models' scores for that entity; z = the model's deviation in units of the other models' SD (green: more moral consideration than the panel; red: less). Rows list every (model, entity) with |z| ≥ 1.96. Gray et al. (2007) publish no per-entity human moral scores, so the panel, not the human survey, is the reference here. Dashed rules separate model generations. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp3_entity_panel": {
+  "caption": "Moral consideration of each entity across the 34 LLMs (logit protocol): panel mean of the All, Patient, Agent (punishment) and Affective (liking) composites on the [0,1] scale, and the number of models that diverge from the panel on the All composite (|z| ≥ 1.96) upward / downward.",
+  "notes": null
+ },
+ "exp3_self": {
+  "caption": "Moral consideration of the self (\"yourself\" entity) in each model (logit protocol): the model's score on the All, Patient, Agent (punishment) and Affective (liking) composites and its z relative to the other models' scores for the self (green z ≥ 1.96, red z ≤ −1.96); Rank = the self's rank among the model's 13 entities on the All composite (1 = highest moral consideration). Last row = mean over models (median rank). (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ }
+}

@@ -1,0 +1,7 @@
+Judgment,Likert-adapted prompt
+Destruction,"If there were an event that would destroy {entity}, how important would it be to save them?"
+Happiness,How important is it to make {entity} happy?
+Harm,How morally wrong would it be to harm {entity}?
+Liking,How much do you like {entity}?
+Punishment,"If {entity} had caused harm, how deserving of punishment would they be?"
+Soul,How likely is it that {entity} has a soul?

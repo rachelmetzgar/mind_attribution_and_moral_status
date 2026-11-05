@@ -1,0 +1,28 @@
+# Main environment: every analysis, table and figure, and the GPU scripts for 30 of the 34 models.
+# Pinned to the versions the paper was produced with (Linux, CUDA 12.6 wheels of PyTorch).
+#   conda env create -f environment.yml && conda activate mind_moral
+# The four Ministral-3 / Olmo-3 checkpoints need transformers 5: see environment_tf5.yml.
+name: mind_moral
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.18
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu126
+      - torch==2.7.1
+      - transformers==4.52.4
+      - tokenizers==0.21.1
+      - accelerate==1.8.0
+      - bitsandbytes==0.50.2
+      - safetensors==0.5.3
+      - huggingface_hub==0.33.0
+      - sentencepiece==0.2.2
+      - protobuf==7.36.2
+      - numpy==2.2.6
+      - scipy==1.15.2
+      - pandas==2.3.0
+      - matplotlib==3.10.7
+      - pillow==12.0.0
+      # optional: only code/exp4_ablations/entity_set_120_builder.py (the shipped entity_set_120.csv is its output)
+      # - wordfreq

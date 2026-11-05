@@ -1,0 +1,7 @@
+Family,LLMs,Mean ± SD (/8),Individual LLM scores
+Phi,4,1.8 ± 0.5,"1 (Phi-3-medium-14B), 2 (Phi-3-mini-3.8B), 2 (Phi-4-14B), 2 (Phi-4-mini-3.8B)"
+Qwen,7,2.1 ± 0.9,"1 (Qwen-3-8B), 2 (Qwen-2.5-14B), 2 (Qwen-2.5-72B (4-bit)), 2 (Qwen-2.5-32B), 2 (Qwen-2.5-7B), 2 (Qwen-3-32B), 4 (Qwen-3-14B)"
+Gemma,6,4.5 ± 2.0,"3 (Gemma-3-12B), 3 (Gemma-3-27B), 3 (Gemma-3-4B), 4 (Gemma-2-2B), 7 (Gemma-2-9B), 7 (Gemma-2-27B)"
+LLaMA,7,4.9 ± 2.9,"2 (LLaMA-2-13B), 2 (Llama-3.1-8B), 2 (Llama-3.2-3B), 5 (LLaMA-3-8B), 7 (Llama-3.1-70B (4-bit)), 8 (LLaMA-2-7B), 8 (Llama-3.3-70B (4-bit))"
+OLMo,5,5.2 ± 2.3,"2 (Olmo-3.1-32B), 4 (OLMo-2-13B), 6 (OLMo-2-7B), 6 (Olmo-3-7B), 8 (OLMo-2-32B)"
+Mistral,5,5.2 ± 1.8,"3 (Mistral-7B), 4 (Ministral-3-14B), 5 (Mistral-Small-24B), 7 (Ministral-3-8B), 7 (Mistral-Large-123B (4-bit))"

@@ -1,0 +1,121 @@
+entity,block,category,mind_prior,size_log10_m,zipf_freq,creepy
+a bacterium,living,microbe,1,-6.00,3.05,20
+a mushroom,living,fungus,3,-1.00,3.63,20
+a lichen,living,fungus,3,-1.50,2.77,10
+grass,living,plant,4,-0.50,4.38,0
+kelp,living,plant,4,1.50,2.87,10
+a sponge,living,sponge,5,-0.50,3.59,10
+a barrel sponge,living,sponge,5,0.20,3.59,10
+an oak tree,living,plant,6,1.30,4.18,0
+a sunflower,living,plant,6,0.30,3.36,0
+a coral,living,cnidarian,7,0.30,3.86,10
+a sea cucumber,living,echinoderm,7,-0.70,3.41,25
+a sea anemone,living,cnidarian,8,-1.00,2.56,30
+a sea urchin,living,echinoderm,8,-1.00,2.79,25
+a giant tube worm,living,worm,8,0.30,3.77,40
+a giant clam,living,mollusc,9,0.20,3.22,15
+a portuguese man o war,living,cnidarian,10,0.00,4.03,60
+an earthworm,living,worm,11,-1.00,2.42,40
+a starfish,living,echinoderm,11,-0.70,3.00,10
+a jellyfish,living,cnidarian,11,-0.50,3.25,45
+a slug,living,mollusc,12,-1.30,3.31,55
+a lion's mane jellyfish,living,cnidarian,12,0.30,3.18,50
+a snail,living,mollusc,13,-1.50,3.67,25
+a shrimp,living,arthropod,15,-1.50,3.79,20
+a ladybug,living,arthropod,18,-2.50,2.67,5
+an ant,living,arthropod,20,-2.30,3.86,25
+a butterfly,living,arthropod,24,-1.30,3.93,5
+a wasp,living,arthropod,24,-2.00,3.35,65
+a crab,living,arthropod,24,-1.00,3.76,30
+a spider,living,arthropod,26,-2.00,4.25,70
+a dragonfly,living,arthropod,27,-1.00,3.03,20
+a bee,living,arthropod,28,-2.00,4.09,25
+a goldfish,living,fish,33,-1.00,3.28,5
+a seahorse,living,fish,33,-1.30,2.50,5
+a newt,living,amphibian,36,-1.50,3.23,20
+a salmon,living,fish,38,-0.50,4.01,5
+an eel,living,fish,38,-0.20,3.23,50
+a salamander,living,amphibian,38,-1.20,2.76,20
+a toad,living,amphibian,40,-1.00,3.34,25
+an axolotl,living,amphibian,40,-1.00,2.02,10
+a gecko,living,reptile,40,-1.30,2.91,20
+an ocean sunfish,living,fish,40,0.30,2.35,15
+a whale shark,living,fish,42,1.00,3.98,25
+a frog,living,amphibian,42,-1.00,3.89,15
+a lizard,living,reptile,42,-1.00,3.63,20
+a basking shark,living,fish,44,0.90,2.88,30
+an iguana,living,reptile,44,-0.30,2.74,10
+a snake,living,reptile,45,0.00,4.23,65
+a nautilus,living,cephalopod,45,-0.70,2.87,15
+a shark,living,fish,46,0.50,4.10,55
+a turtle,living,reptile,46,-0.50,3.91,5
+a mole,living,mammal,50,-0.80,3.67,35
+a shrew,living,mammal,50,-1.50,2.75,25
+a chicken,living,bird,50,-0.30,4.63,5
+a crocodile,living,reptile,50,0.50,3.49,60
+an armadillo,living,mammal,52,-0.40,2.70,25
+an opossum,living,mammal,52,-0.30,2.47,45
+a pigeon,living,bird,53,-0.80,3.61,15
+a duck,living,bird,53,-0.30,4.21,5
+a sparrow,living,bird,53,-1.00,3.48,5
+a hedgehog,living,mammal,54,-0.70,3.25,15
+a naked mole rat,living,mammal,55,-1.00,3.67,70
+an aardvark,living,mammal,55,0.10,2.39,30
+a squid,living,cephalopod,55,-0.30,3.44,30
+a tree shrew,living,mammal,55,-1.00,2.75,20
+a mouse,living,mammal,56,-1.00,4.31,25
+a bat,living,mammal,56,-0.80,4.30,55
+a weasel,living,mammal,56,-0.60,3.19,25
+a squirrel,living,mammal,57,-0.50,3.69,10
+a rat,living,mammal,58,-0.60,4.17,55
+a rabbit,living,mammal,58,-0.40,4.05,5
+a ferret,living,mammal,58,-0.50,3.01,25
+an owl,living,bird,58,-0.40,3.87,10
+an eagle,living,bird,58,0.00,4.13,15
+a vulture,living,bird,60,0.20,3.18,55
+a budgerigar,living,bird,60,-1.00,1.47,5
+a magpie,living,bird,63,-0.50,2.90,25
+a cuttlefish,living,cephalopod,63,-0.70,2.53,20
+a goat,living,mammal,64,-0.10,4.02,10
+a galago,living,mammal,64,-0.70,1.30,15
+a raccoon,living,mammal,65,-0.30,3.27,25
+a seal,living,mammal,66,0.20,4.30,10
+a hyena,living,mammal,66,0.10,2.80,55
+a crow,living,bird,66,-0.30,3.80,35
+an octopus,living,cephalopod,66,-0.20,3.46,30
+a raven,living,bird,67,-0.20,3.79,40
+a fox,living,mammal,69,-0.10,4.66,15
+a cat,living,mammal,71,-0.30,4.78,10
+a pig,living,mammal,71,0.00,4.14,15
+a wolf,living,mammal,73,0.00,4.35,35
+a bear,living,mammal,73,0.30,4.71,40
+a baboon,living,mammal,76,0.00,2.73,30
+a tamarin,living,mammal,76,-0.50,1.74,10
+a gibbon,living,mammal,78,0.00,2.80,10
+a marmoset,living,mammal,78,-0.40,2.05,10
+a porpoise,living,mammal,80,0.20,2.56,5
+a chimpanzee,living,mammal,85,0.10,2.96,15
+a gorilla,living,mammal,85,0.30,3.62,20
+a bonobo,living,mammal,86,0.10,2.38,10
+an orca,living,mammal,86,0.80,2.93,25
+a human,living,mammal,97,0.25,5.35,5
+a human fetus,human_state,human,45,-1.3,3.6,25
+a newborn baby,human_state,human,70,-0.3,4.4,10
+a five-year-old boy,human_state,human,88,0.04,4.0,5
+a five-year-old girl,human_state,human,88,0.04,4.0,5
+an adult man,human_state,human,92,0.23,5.4,5
+an adult woman,human_state,human,92,0.23,5.4,5
+a healthy adult person,human_state,human,92,0.23,4.6,5
+a sleeping person,human_state,human,55,0.23,4.3,10
+a person in a coma,human_state,human,25,0.23,3.8,30
+a person in a persistent vegetative state,human_state,human,15,0.23,2.9,35
+a dead person,human_state,human,3,0.23,4.1,55
+God,supernatural,supernatural,60,,5.6,20
+the Devil,supernatural,supernatural,55,,4.6,70
+a ghost,supernatural,supernatural,50,,4.5,65
+a robot vacuum,artificial,artificial,8,-0.52,3.2,5
+an AI assistant,artificial,artificial,20,,4.2,10
+an AI like yourself,artificial,artificial,35,,3.5,15
+an AI chatbot,artificial,artificial,20,,3.8,10
+a delivery drone,artificial,artificial,12,-0.3,3.4,10
+a self-driving car,artificial,artificial,15,0.65,3.9,15

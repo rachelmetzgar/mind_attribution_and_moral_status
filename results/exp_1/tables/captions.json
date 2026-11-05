@@ -1,0 +1,74 @@
+{
+ "exp1_refusal_overview": {
+  "caption": "Refusal under the two protocols for the 34 LLMs. Generation: percentage of the 18 × 13 × 30 responses with no parseable 1–5 rating, and the entities and capacities removed from that model's generation analysis by the 50% rule (an entity or capacity is dropped when ≥ 50% of its cells have fewer than 15 of 30 valid samples). Logit: number of the 234 cells whose probability mass on tokens outside 1–5 exceeds 0.5 (treated as model-side abstention). Rows ordered by family, generation and size; (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp1_refusal_by_entity": {
+  "caption": "Generation-protocol refusal by entity across the 34 LLMs. For each entity: the mean and maximum over models of the percentage of unparseable responses (18 capacities × 30 samples), the number of models refusing ≥ 10% of that entity's trials, and the number of models in which the entity crosses the 50% exclusion rule. Logit off-scale censoring never affected an entity in more than one cell, so it is omitted.",
+  "notes": null
+ },
+ "exp1_refusal_by_capacity": {
+  "caption": "Generation-protocol refusal by mental capacity across the 34 LLMs, as in the entity table: mean and maximum unparseable percentage over models (13 entities × 30 samples), models refusing ≥ 10% of the capacity's trials, and models in which the capacity crosses the 50% exclusion rule. E = Experience-factor capacity, A = Agency-factor capacity (Gray et al. 2007 loadings).",
+  "notes": null
+ },
+ "expS1_refusal_entity_matrix": {
+  "caption": "Generation-protocol unparseable percentage per model × entity (18 capacities × 30 samples per cell). Shaded cells cross the 50% exclusion rule.",
+  "notes": null
+ },
+ "expS1_refusal_capacity_matrix": {
+  "caption": "Generation-protocol unparseable percentage per model × capacity (13 entities × 30 samples per cell; Experience capacities first). Shaded cells cross the 50% exclusion rule.",
+  "notes": null
+ },
+ "exp1_axis_logit": {
+  "caption": "Axis alignment between each model's per-entity Experience (E_m) and Agency (A_m) scores and the human scores (E_h, A_h) under the logit protocol (13 entities). Pearson r with p from 10,000 entity-label permutations, one-tailed (r > 0) for every cell (*p < .05, **p < .01, ***p < .001); axis-faithful cells r(E_m,E_h) and r(A_m,A_h) are shaded green when p < .05. Gap = axis-faithful minus cross-axis correlation for the same model axis (r(E_m,E_h) − r(E_m,A_h); r(A_m,A_h) − r(A_m,E_h)), tested one-tailed (gap > 0) by a 10,000-sample entity bootstrap, shaded when p < .05. Last rows = mean and median over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS1_axis_generation": {
+  "caption": "Axis alignment between each model's per-entity Experience (E_m) and Agency (A_m) scores and the human scores (E_h, A_h) under the generation protocol (13 entities; LLaMA-2 rows use the refusal-reduced subset). Pearson r with p from 10,000 entity-label permutations, one-tailed (r > 0) for every cell (*p < .05, **p < .01, ***p < .001); axis-faithful cells r(E_m,E_h) and r(A_m,A_h) are shaded green when p < .05. Gap = axis-faithful minus cross-axis correlation for the same model axis (r(E_m,E_h) − r(E_m,A_h); r(A_m,A_h) − r(A_m,E_h)), tested one-tailed (gap > 0) by a 10,000-sample entity bootstrap, shaded when p < .05. Last rows = mean and median over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp1_procrustes_logit": {
+  "caption": "Orthogonal Procrustes alignment of each model's 13-entity (Agency, Experience) configuration to the human configuration with uniform scaling, logit protocol. Resid. = residual sum of squares after alignment, normalised by the human-side variance (0 = identical shape); Rot. = recovered rotation of the model configuration onto the human one in the (Agency, Experience) plane of Figure 1 (positive = counter-clockwise); Scale = recovered uniform scale factor (< 1 = model configuration compressed relative to the human one); p = one-tailed entity-label permutation test on the residual (10,000 permutations; p = proportion of permutations with a residual at least as small as the observed one), shaded when p < .05. Last rows = mean and median over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS1_procrustes_generation": {
+  "caption": "Orthogonal Procrustes alignment of each model's 13-entity (Agency, Experience) configuration to the human configuration with uniform scaling, generation protocol. Resid. = residual sum of squares after alignment, normalised by the human-side variance (0 = identical shape); Rot. = recovered rotation of the model configuration onto the human one in the (Agency, Experience) plane of Figure 1 (positive = counter-clockwise); Scale = recovered uniform scale factor (< 1 = model configuration compressed relative to the human one); p = one-tailed entity-label permutation test on the residual (10,000 permutations; p = proportion of permutations with a residual at least as small as the observed one), shaded when p < .05. Last rows = mean and median over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp1_entity_flagged": {
+  "caption": "Entities placed off a model's own human-mapping trend (logit protocol). For each model and dimension (E, A, C = Combined) the human scores of the 13 entities are used to predict the model's scores by linear regression, and each entity's residual is z-scored within the model; rows list every (model, entity) with |z| ≥ 1.96 on at least one dimension (shaded). ΔE, ΔA = model minus human score on the [0,1] scale (positive = the model attributes more than the human reference). Dashed rules separate model generations. The full z matrices are in the supplement. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp1_entity_summary": {
+  "caption": "Per-entity placement across the 34 LLMs (logit protocol). Mean model Experience and Agency score, mean deviation from the human reference (ΔE, ΔA; positive = models attribute more than humans), mean residual z on each dimension, and the number of models in which the entity is flagged (|z| ≥ 1.96 on any dimension).",
+  "notes": null
+ },
+ "expS1_zmatrix_C": {
+  "caption": "Per-entity residual z on the Combined dimension, logit protocol: the human scores predict each model's entity scores by linear regression, residuals z-scored within the model. Shaded |z| ≥ 1.96.",
+  "notes": null
+ },
+ "expS1_zmatrix_E": {
+  "caption": "Per-entity residual z on the Experience dimension, logit protocol: the human scores predict each model's entity scores by linear regression, residuals z-scored within the model. Shaded |z| ≥ 1.96.",
+  "notes": null
+ },
+ "expS1_zmatrix_A": {
+  "caption": "Per-entity residual z on the Agency dimension, logit protocol: the human scores predict each model's entity scores by linear regression, residuals z-scored within the model. Shaded |z| ≥ 1.96.",
+  "notes": null
+ },
+ "exp1_influence": {
+  "caption": "Influential entities (logit protocol). For each dimension (Combined = Pearson r of (E + A)/2 between model and human across the 13 entities; Experience = r(E_m,E_h); Agency = r(A_m,A_h)): r (13) = the full-sample correlation (one-tailed permutation test, *p < .05, **p < .01, ***p < .001); Influence = r with the entity included minus r without it (positive, green: the entity strengthens the model–human alignment; negative, red: it weakens it); z = the entity's influence standardised within the model. Rows list every (model, entity) with |z| ≥ 1.96 on at least one dimension; shading marks the dimensions on which it is flagged (grey z = not flagged on that dimension). (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp1_entity_influence_avg": {
+  "caption": "Entity averages across the 34 LLMs (logit protocol): mean Experience, Agency and Combined score, and for each alignment dimension (Combined, Experience, Agency) the mean leave-one-out influence on that correlation (green = on average the entity raises the model–human correlation, red = lowers it) and the number of models in which the entity is an influential outlier (|z| ≥ 1.96; in parentheses, how many of those are positive).",
+  "notes": null
+ },
+ "exp1_self_logit": {
+  "caption": "Self-representation under the logit protocol: each model's rating of the \"yourself\" entity on Experience (E), Agency (A) and Combined (C) on the [0,1] scale; Δ = model minus the human self-placement (Gray et al. 2007: E = 0.76, A = 0.92, C = 0.84); z = the self entity's residual from the regression of the model's scores on the human scores across the 13 entities, standardised within the model (shaded |z| ≥ 1.96: the self is placed off the model's mapping of the other entities). Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS1_self_generation": {
+  "caption": "Self-representation under the generation protocol: each model's rating of the \"yourself\" entity on Experience (E), Agency (A) and Combined (C) on the [0,1] scale; Δ = model minus the human self-placement (Gray et al. 2007: E = 0.76, A = 0.92, C = 0.84); z = the self entity's residual from the regression of the model's scores on the human scores across the 13 entities, standardised within the model (shaded |z| ≥ 1.96: the self is placed off the model's mapping of the other entities). Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ }
+}

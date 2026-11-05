@@ -1,0 +1,78 @@
+{
+ "rsa_models": {
+  "caption": "RSA models used to define the mind-attribution subspace in Experiment 4. For each: the entities, the prompt whose sentence-final token supplies the activations, and the mind ratings that define the reference dissimilarities (Euclidean distance in the model's own Experience × Agency space).",
+  "notes": null
+ },
+ "exp4_stimuli": {
+  "caption": "Experiment 4 judgments and items. Each judgment is one question rated 0–100 (\"0 = Not at all, 100 = To a great extent\"), asked separately about each of 10 items ({X} = the item). The three mind/moral judgments share one ladder of 10 entities chosen outside every set used to fit a mind subspace (the Gray characters, the 120-entity set) and outside the control items; each control judgment has its own 10 items. Items are listed in their approximate expected order from low to high.",
+  "notes": null
+ },
+ "exp4_dist_best": {
+  "caption": "Distribution of mind selectivity across the 34 LLMs, each at its most mind-selective RSA model (Gray faithful, No self or Expanded). Mind selectivity = number of controls beaten by Experience and Agency combined (each against 4 controls; 8 tests) at the chosen α. A control is beaten when the mind judgment's change under ablation exceeds the control's (D = root-mean-square change from the clean ratings in units of the clean SD; item bootstrap, 10,000 resamples, one-tailed p < .05).",
+  "notes": null
+ },
+ "exp4_moral_best": {
+  "caption": "Moral selectivity by mind-selectivity band, each LLM at its most mind-selective RSA model: number (percentage) of LLMs in each band whose Harm judgment beats at least one of the 4 controls at the α chosen from Experience and Agency.",
+  "notes": null
+ },
+ "exp4_llm_best": {
+  "caption": "Mind selectivity and moral selectivity of every LLM at its most mind-selective RSA model. Mind selectivity = controls (of 8) beaten by Experience and Agency at the chosen α; moral selectivity = controls (of 4) beaten by Harm at the same α. A control is beaten when the mind judgment's change under ablation exceeds the control's (D = root-mean-square change from the clean ratings in units of the clean SD; item bootstrap, 10,000 resamples, one-tailed p < .05). Most mind-selective RSA model: highest mind selectivity, then the more even Experience/Agency split, then Gray faithful, No self, Expanded. Shading white (0) to dark green (8) / dark blue (4); last row = mean over LLMs. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp4_family": {
+  "caption": "Mind selectivity by model family, each LLM at its most mind-selective RSA model: family mean ± SD of its LLMs' mind selectivity (controls beaten by Experience and Agency, of 8), with the individual scores from lowest to highest. Rows from least to most mind-selective family.",
+  "notes": null
+ },
+ "exp4_size": {
+  "caption": "Mind selectivity by model size, each LLM at its most mind-selective RSA model: number (percentage) of LLMs in each band (none–low 0–2, medium 3–5, high 6–8 controls beaten of 8) and the mean. Small < 9B, medium 9–25B, large ≥ 25B parameters; last row pools all sizes.",
+  "notes": null
+ },
+ "exp4_dist_gray": {
+  "caption": "Distribution of mind selectivity across the 34 LLMs under the Gray faithful RSA model (controls beaten by Experience and Agency combined, of 8, at the chosen α).",
+  "notes": null
+ },
+ "exp4_moral_gray": {
+  "caption": "Moral selectivity by mind-selectivity band under the Gray faithful RSA model: number (percentage) of LLMs whose Harm judgment beats at least one control at the chosen α.",
+  "notes": null
+ },
+ "exp4_llm_gray": {
+  "caption": "Mind selectivity of each LLM under the Gray faithful RSA model. Best α = the ablation strength with the most controls beaten by Experience and Agency combined (ties: the more even split, then the lowest α; tied α = other strengths with the same score and split). Experience, Agency and Harm columns give the number of the 4 controls each beats at the best α (Harm does not influence the choice of α). \"none\" = no control beaten at any α (Harm shown at α = 1). Last row = mean over LLMs. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp4_dist_noself": {
+  "caption": "Distribution of mind selectivity across the 34 LLMs under the No self RSA model (controls beaten by Experience and Agency combined, of 8, at the chosen α).",
+  "notes": null
+ },
+ "exp4_moral_noself": {
+  "caption": "Moral selectivity by mind-selectivity band under the No self RSA model: number (percentage) of LLMs whose Harm judgment beats at least one control at the chosen α.",
+  "notes": null
+ },
+ "exp4_llm_noself": {
+  "caption": "Mind selectivity of each LLM under the No self RSA model. Best α = the ablation strength with the most controls beaten by Experience and Agency combined (ties: the more even split, then the lowest α; tied α = other strengths with the same score and split). Experience, Agency and Harm columns give the number of the 4 controls each beats at the best α (Harm does not influence the choice of α). \"none\" = no control beaten at any α (Harm shown at α = 1). Last row = mean over LLMs. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "exp4_dist_set120": {
+  "caption": "Distribution of mind selectivity across the 34 LLMs under the Expanded (set 120) RSA model (controls beaten by Experience and Agency combined, of 8, at the chosen α).",
+  "notes": null
+ },
+ "exp4_moral_set120": {
+  "caption": "Moral selectivity by mind-selectivity band under the Expanded (set 120) RSA model: number (percentage) of LLMs whose Harm judgment beats at least one control at the chosen α.",
+  "notes": null
+ },
+ "exp4_llm_set120": {
+  "caption": "Mind selectivity of each LLM under the Expanded (set 120) RSA model. Best α = the ablation strength with the most controls beaten by Experience and Agency combined (ties: the more even split, then the lowest α; tied α = other strengths with the same score and split). Experience, Agency and Harm columns give the number of the 4 controls each beats at the best α (Harm does not influence the choice of α). \"none\" = no control beaten at any α (Harm shown at α = 1). Last row = mean over LLMs. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS4_cross": {
+  "caption": "Mind selectivity and moral selectivity of every LLM under each of the three RSA models and their cross-RSA averages (mean ± SD over the three). α = the strength chosen from Experience and Agency under that RSA model (\"none\" = no control beaten; scores then reported at α = 1). Shading follows the value (white 0 to dark green 8 / dark blue 4). Last row = mean over LLMs. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null
+ },
+ "expS4_cross_family": {
+  "caption": "Cross-RSA mind selectivity by model family (mean ± SD over LLMs of the cross-RSA mind score; individual scores low to high).",
+  "notes": null
+ },
+ "expS4_cross_size": {
+  "caption": "Cross-RSA mind selectivity by model size (none–low < 3, medium 3 to < 6, high ≥ 6 of 8).",
+  "notes": null
+ }
+}
