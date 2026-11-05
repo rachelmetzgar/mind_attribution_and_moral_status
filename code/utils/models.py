@@ -4,8 +4,8 @@ Each entry gives the Hugging Face repository id and the exact revision (commit h
 was run, the chat-template family (see templates.py), the hidden size and number of
 transformer blocks, the precision used (float16 for the six models of the original study,
 bfloat16 otherwise; 4-bit NF4 for the 70B-class models), the model class when the checkpoint
-is multimodal, tokenizer options, and which environment runs it ("main" = environment.yml,
-"tf5" = environment_tf5.yml, needed by the Ministral-3 and Olmo-3 checkpoints).
+is multimodal, tokenizer options, and which environment runs it ("main" = code/envs/environment.yml,
+"tf5" = code/envs/environment_tf5.yml, needed by the Ministral-3 and Olmo-3 checkpoints).
 
 Ordering (FAMILY_GEN_ROWS): families by the release date of their earliest checkpoint
 (Llama, Mistral, Phi, Gemma, Qwen, OLMo); generations chronologically within a family; sizes

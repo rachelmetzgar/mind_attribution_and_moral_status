@@ -3,7 +3,7 @@
     <root>/
       code/      this package and the four experiment folders
       data/      model outputs shipped as zips (unzipped on first use into data/exp_N/<model>/)
-      data/raw/  full-size files written by the GPU extraction scripts (not shipped; see DATA.md)
+      data/raw/  full-size files written by the GPU extraction scripts (not shipped; see data/README.md)
       results/   analysis outputs, tables and figures, one folder per experiment (exp_1 .. exp_4)
       logs/      SLURM logs (ignored by git)
 

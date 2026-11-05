@@ -1,8 +1,8 @@
 # GPU environment for the four checkpoints whose architectures need transformers 5
 # (ministral3_8b_instruct, ministral3_14b_instruct, olmo3_7b_instruct, olmo31_32b_instruct;
 # utils/models.py marks them env = "tf5"). Used only for the elicitation / extraction scripts;
-# run every analysis in the main environment (environment.yml).
-#   conda env create -f environment_tf5.yml && conda activate mind_moral_tf5
+# run every analysis in the main environment (code/envs/environment.yml).
+#   conda env create -f code/envs/environment_tf5.yml && conda activate mind_moral_tf5
 name: mind_moral_tf5
 channels:
   - conda-forge

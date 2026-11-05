@@ -1,7 +1,7 @@
 # Main environment: every analysis, table and figure, and the GPU scripts for 30 of the 34 models.
 # Pinned to the versions the paper was produced with (Linux, CUDA 12.6 wheels of PyTorch).
-#   conda env create -f environment.yml && conda activate mind_moral
-# The four Ministral-3 / Olmo-3 checkpoints need transformers 5: see environment_tf5.yml.
+#   conda env create -f code/envs/environment.yml && conda activate mind_moral
+# The four Ministral-3 / Olmo-3 checkpoints need transformers 5: see code/envs/environment_tf5.yml.
 name: mind_moral
 channels:
   - conda-forge

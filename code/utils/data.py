@@ -1,4 +1,4 @@
-"""Loaders for the shipped model outputs (data/exp_N/<model>/, see DATA.md).
+"""Loaders for the shipped model outputs (data/exp_N/<model>/, see data/README.md).
 
 The zips in data/ are unpacked on first use. Experiments 1 and 3 ship the elicitation outputs
 themselves. For Experiments 2 and 4 the shipped files are compact derivatives of the hidden-state
@@ -21,7 +21,7 @@ def ensure_unzipped(exp):
         return d
     zips = sorted(paths.DATA.glob(f"{paths.EXP_NAME[exp]}*.zip"))
     if not zips:
-        raise FileNotFoundError(f"neither {d} nor a zip for it exists; see DATA.md")
+        raise FileNotFoundError(f"neither {d} nor a zip for it exists; see data/README.md")
     for z in zips:
         with zipfile.ZipFile(z) as zf:
             zf.extractall(paths.DATA)

@@ -1,5 +1,27 @@
 # Mind and Moral Status Attribution in Large Language Models
 
+> **Pre-release status (5 Nov 2026). Remove this box before publishing.**
+> The paper draft is still being revised, so figures and analyses may change before this
+> repository is final. Everything here was verified against the 4 Nov 2026 draft (see
+> "Verification"). Pick-up plan:
+>
+> 1. **Finish the draft.** For every figure or analysis that changes, update the cluster pipeline
+>    first, then re-port the affected script here (copy and strip, never move), rerun the
+>    verification helpers kept outside the repo in `writeup/github_tools/`
+>    (`verify_against_paper.py`, `collect_results.sh`, `audit.sh`) and refresh `results/`.
+> 2. **Walk through** this README and `data/README.md` so every path, runtime, table and figure
+>    number matches the final draft. Optionally re-add a `CITATION.cff` (authors, DOI); it is what
+>    GitHub shows under "Cite this repository" and what Zenodo reads, nothing else depends on it.
+> 3. **Publish by updating the existing repository, not by creating a new one:**
+>    (a) rename `github.com/rachelmetzgar/folk_psychology_of_mind` to
+>    `mind_attribution_and_moral_status` (GitHub redirects the old URL; never reuse the old name);
+>    (b) tag its June 2026 commit as a legacy release, e.g. `v0.1-six-models`, with a one-line note;
+>    (c) push this tree as one commit on top of that history (no force-push), so the old code stays
+>    reachable through the tag; (d) connect the repo to Zenodo, then tag `v1.0.0` and publish a
+>    release once the manuscript is submitted, and cite the release DOI in the paper's availability
+>    statement; (e) add one README line pointing to the legacy tag. Keep the data zips stable
+>    (binary, 167 MB per re-zip) and cut the release only when the draft is final.
+
 Code and data for
 
 > Metzgar, R. C., Street, W., & Keeling, G. (2026). *Mind and Moral Status Attribution in Large Language Models.* In preparation.
@@ -30,10 +52,11 @@ code/
   exp2_neural_rsa/
   exp3_moral_behavior/
   exp4_ablations/          + entity_set_120.csv, legacy_alpha_picks.json (frozen inputs, see Notes)
-data/                      model outputs as zips (unpacked on first use into data/exp_N/<model>/; DATA.md)
+  envs/environment.yml     the environment used for every analysis and for 30 of the 34 models
+  envs/environment_tf5.yml transformers 5 environment for the Ministral-3 and Olmo-3 checkpoints
+data/                      model outputs as zips, unpacked on first use into data/exp_N/<model>/
+                           (contents, npz keys and md5 sums in data/README.md)
 results/exp_1 … exp_4/     analysis CSV/JSON files, tables/ (CSV + captions + numbers.json), figures/
-environment.yml            the environment used for every analysis and for 30 of the 34 models
-environment_tf5.yml        transformers 5 environment for the Ministral-3 and Olmo-3 checkpoints
 ```
 
 Each experiment folder is self-contained: scripts run from any working directory and find the
@@ -42,7 +65,7 @@ repository root from their own location (or from the environment variable `MIND_
 ## Quick start: reproduce the paper from the shipped data
 
 ```bash
-conda env create -f environment.yml && conda activate mind_moral
+conda env create -f code/envs/environment.yml && conda activate mind_moral
 bash code/exp1_mind_attribution/run_analysis.sh    # ~1.5 h  (10,000-permutation tests)
 bash code/exp3_moral_behavior/run_analysis.sh      # ~3 h    (needs Experiment 1 data only, not its results)
 bash code/exp2_neural_rsa/run_analysis.sh          # ~40 min
@@ -95,7 +118,7 @@ either (`code/utils/data.py`). Memory: 16 GB for ≤ 4B models, 32 GB for 7–9B
 ### The 34 models
 
 Precision: float16 for the six models of the original study (marked †), bfloat16 otherwise, 4-bit NF4
-for the 70B-class models ("4-bit" in every table). `tf5` = needs `environment_tf5.yml`.
+for the 70B-class models ("4-bit" in every table). `tf5` = needs `code/envs/environment_tf5.yml`.
 
 | Key | Checkpoint (revision) | Template | Precision | Env |
 |---|---|---|---|---|
@@ -219,7 +242,7 @@ are listed by family, generation (oldest to newest) and size in every table and 
   block, which is what its template emits in that mode.
 * **Generation samples.** The `*_responses.json` files hold every raw answer with the rating parsed
   at elicitation time; the matrices were later re-parsed with the parser shipped here, which differs
-  for a few answers of the earliest runs (DATA.md).
+  for a few answers of the earliest runs (`data/README.md`).
 * **Entity icons** (`code/exp1_mind_attribution/icons/`) reproduce Gray et al. (2007) Fig. 1 and are
   credited there; they are not covered by the MIT license.
 * **GPU reproducibility.** The logit readouts are deterministic up to floating-point differences
@@ -241,9 +264,9 @@ rerun once on the smallest model and compared with the stored outputs (see "GPU 
 
 ## Data
 
-See `DATA.md` for the contents of each zip, the npz keys and md5 sums.
+See `data/README.md` for the contents of each zip, the npz keys and md5 sums.
 
-## License and citation
+## License
 
-MIT (see `LICENSE`; the entity icons excepted). Please cite the paper (`CITATION.cff`).
-Contact: Rachel C. Metzgar, rachel.metzgar@princeton.edu.
+MIT (see `LICENSE`; the entity icons excepted). If you use the code or data, please cite the
+paper (reference at the top). Contact: Rachel C. Metzgar, rachel.metzgar@princeton.edu.
