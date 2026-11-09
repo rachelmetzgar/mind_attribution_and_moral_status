@@ -12,15 +12,16 @@
 > 2. **Walk through** this README and `data/README.md` so every path, runtime, table and figure
 >    number matches the final draft. Optionally re-add a `CITATION.cff` (authors, DOI); it is what
 >    GitHub shows under "Cite this repository" and what Zenodo reads, nothing else depends on it.
-> 3. **Publish by updating the existing repository, not by creating a new one:**
->    (a) rename `github.com/rachelmetzgar/folk_psychology_of_mind` to
->    `mind_attribution_and_moral_status` (GitHub redirects the old URL; never reuse the old name);
->    (b) tag its June 2026 commit as a legacy release, e.g. `v0.1-six-models`, with a one-line note;
->    (c) push this tree as one commit on top of that history (no force-push), so the old code stays
->    reachable through the tag; (d) connect the repo to Zenodo, then tag `v1.0.0` and publish a
->    release once the manuscript is submitted, and cite the release DOI in the paper's availability
->    statement; (e) add one README line pointing to the legacy tag. Keep the data zips stable
->    (binary, 167 MB per re-zip) and cut the release only when the draft is final.
+> 3. **Publish.** This repository is private while the draft is revised
+>    (`github.com/rachelmetzgar/mind_attribution_and_moral_status`). When the paper is ready:
+>    (a) remove this box and switch the repository to public (Settings → Danger zone → Change
+>    visibility); (b) in the old repository `github.com/rachelmetzgar/folk_psychology_of_mind`
+>    (June 2026 six-model draft, cited in the V1 manuscript) add one README line "superseded by
+>    mind_attribution_and_moral_status; this is the June 2026 six-model version" and archive it
+>    (Settings → Archive, read-only); (c) connect this repository to Zenodo, then tag `v1.0.0` and
+>    publish a release once the manuscript is submitted, and cite the release DOI in the paper's
+>    availability statement. Keep the data zips stable (binary, 167 MB per re-zip) and cut the
+>    release only when the draft is final.
 
 Code and data for
 
