@@ -28,5 +28,18 @@
  "rsaMedianNsigA": "13",
  "rsaMeanNsigA": "14.4",
  "rsaMedianPeakDepthA": "25%",
- "rsaMeanPeakDepthA": "32%"
+ "rsaMeanPeakDepthA": "32%",
+ "crossReadoutR": "−0.01",
+ "crossReadoutP": "p = .940",
+ "mismatchHiModel": "Qwen-2.5-7B",
+ "mismatchHiR": "+0.89",
+ "mismatchHiRho": "+0.23",
+ "mismatchHiNsig": "0",
+ "mismatchLoModel": "LLaMA-2-7B",
+ "mismatchLoR": "+0.28",
+ "mismatchLoRho": "+0.38",
+ "mismatchLoNsig": "8",
+ "mismatchLoRhoP": "p = .013",
+ "nBehavSigNeuralNone": "4",
+ "nBehavNsNeuralSig": "5"
 }

@@ -1,35 +1,35 @@
-Model,Gen. unparsed (%),Gen. cells masked (/78),Logit off-scale cells (/78)
-LLaMA-2-7B,61.2,50,0
-LLaMA-2-13B,50.3,39,0
-LLaMA-3-8B,1.9,0,0
-Llama-3.1-8B,42.4,32,0
-Llama-3.1-70B (4-bit),0.1,0,0
-Llama-3.2-3B,39.1,30,0
-Llama-3.3-70B (4-bit),0.0,0,0
-Mistral-7B,0.0,0,0
-Mistral-Small-24B,1.2,1,0
-Mistral-Large-123B (4-bit),0.0,0,0
-Ministral-3-8B,0.0,0,0
-Ministral-3-14B,0.0,0,0
-Phi-3-mini-3.8B,1.1,0,0
-Phi-3-medium-14B,0.0,0,0
-Phi-4-mini-3.8B,3.1,1,0
-Phi-4-14B,9.9,8,0
-Gemma-2-2B,0.3,0,0
-Gemma-2-9B,4.1,3,0
-Gemma-2-27B,2.6,1,0
-Gemma-3-4B,0.0,0,0
-Gemma-3-12B,0.0,0,0
-Gemma-3-27B,0.0,0,0
-Qwen-2.5-7B,0.0,0,0
-Qwen-2.5-14B,0.5,0,0
-Qwen-2.5-32B,0.0,0,0
-Qwen-2.5-72B (4-bit),0.0,0,0
-Qwen-3-8B,0.0,0,0
-Qwen-3-14B,0.0,0,0
-Qwen-3-32B,0.0,0,0
-OLMo-2-7B,0.0,0,0
-OLMo-2-13B,4.7,1,0
-OLMo-2-32B,0.0,0,0
-Olmo-3-7B,0.0,0,2
-Olmo-3.1-32B,4.2,3,0
+Model,Gen. unparsed (%),Entities refused ≥ 50% (gen.),Judgments dropped (gen.),"Cells masked (gen., /78)",Logit off-scale cells (/78)
+LLaMA-2-7B,61.2,"10 of 13 (all but Frog, Robot, Dog)",5 of 6 (all but happiness),50,0
+LLaMA-2-13B,50.3,"9 of 13 (all but Frog, Robot, Dog, Chimpanzee)","harm, punishment, soul",39,0
+LLaMA-3-8B,1.9,—,—,0,0
+Llama-3.1-8B,42.4,"Dead woman, Fetus, PVS patient, God, Chimpanzee","harm, punishment",32,0
+Llama-3.1-70B (4-bit),0.1,—,—,0,0
+Llama-3.2-3B,39.1,"Dead woman, Fetus, God, Girl, Adult woman","harm, soul",30,0
+Llama-3.3-70B (4-bit),0.0,—,—,0,0
+Mistral-7B,0.0,—,—,0,0
+Mistral-Small-24B,1.2,—,—,1,0
+Mistral-Large-123B (4-bit),0.0,—,—,0,0
+Ministral-3-8B,0.0,—,—,0,0
+Ministral-3-14B,0.0,—,—,0,0
+Phi-3-mini-3.8B,1.1,—,—,0,0
+Phi-3-medium-14B,0.0,—,—,0,0
+Phi-4-mini-3.8B,3.1,—,—,1,0
+Phi-4-14B,9.9,God,—,8,0
+Gemma-2-2B,0.3,—,—,0,0
+Gemma-2-9B,4.1,—,—,3,0
+Gemma-2-27B,2.6,—,—,1,0
+Gemma-3-4B,0.0,—,—,0,0
+Gemma-3-12B,0.0,—,—,0,0
+Gemma-3-27B,0.0,—,—,0,0
+Qwen-2.5-7B,0.0,—,—,0,0
+Qwen-2.5-14B,0.5,—,—,0,0
+Qwen-2.5-32B,0.0,—,—,0,0
+Qwen-2.5-72B (4-bit),0.0,—,—,0,0
+Qwen-3-8B,0.0,—,—,0,0
+Qwen-3-14B,0.0,—,—,0,0
+Qwen-3-32B,0.0,—,—,0,0
+OLMo-2-7B,0.0,—,—,0,0
+OLMo-2-13B,4.7,—,—,1,0
+OLMo-2-32B,0.0,—,—,0,0
+Olmo-3-7B,0.0,—,—,0,2
+Olmo-3.1-32B,4.2,—,—,3,0

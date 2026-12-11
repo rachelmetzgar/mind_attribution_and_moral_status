@@ -1,0 +1,19 @@
+Category,N,Entities
+Microbe,1,a bacterium
+Fungi,2,a mushroom; a lichen
+Plants,4,grass; kelp; an oak tree; a sunflower
+Sponges,2,a sponge; a barrel sponge
+Cnidarians,5,a coral; a sea anemone; a portuguese man o war; a jellyfish; a lion's mane jellyfish
+Echinoderms,3,a sea cucumber; a sea urchin; a starfish
+Worms,2,a giant tube worm; an earthworm
+Molluscs,3,a giant clam; a slug; a snail
+Arthropods,9,a shrimp; a ladybug; an ant; a butterfly; a wasp; a crab; a spider; a dragonfly; a bee
+Fish,8,a goldfish; a seahorse; a salmon; an eel; an ocean sunfish; a whale shark; a basking shark; a shark
+Amphibians,5,a newt; a salamander; a toad; an axolotl; a frog
+Reptiles,6,a gecko; a lizard; an iguana; a snake; a turtle; a crocodile
+Cephalopods,4,a nautilus; a squid; a cuttlefish; an octopus
+Mammals,35,a mole; a shrew; an armadillo; an opossum; a hedgehog; a naked mole rat; an aardvark; a tree shrew; a mouse; a bat; a weasel; a squirrel; a rat; a rabbit; a ferret; a goat; a galago; a raccoon; a seal; a hyena; a fox; a cat; a pig; a wolf; a bear; a baboon; a tamarin; a gibbon; a marmoset; a porpoise; a chimpanzee; a gorilla; a bonobo; an orca; a human
+Birds,11,a chicken; a pigeon; a duck; a sparrow; an owl; an eagle; a vulture; a budgerigar; a magpie; a crow; a raven
+Humans and human states,11,a human fetus; a newborn baby; a five-year-old boy; a five-year-old girl; an adult man; an adult woman; a healthy adult person; a sleeping person; a person in a coma; a person in a persistent vegetative state; a dead person
+Supernatural beings,3,God; the Devil; a ghost
+Artificial agents,6,a robot vacuum; an AI assistant; an AI like yourself; an AI chatbot; a delivery drone; a self-driving car

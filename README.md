@@ -1,31 +1,21 @@
 # Mind and Moral Status Attribution in Large Language Models
 
-> **Pre-release status (5 Nov 2026). Remove this box before publishing.**
-> The paper draft is still being revised, so figures and analyses may change before this
-> repository is final. Everything here was verified against the 4 Nov 2026 draft (see
-> "Verification"). Pick-up plan:
->
-> 1. **Finish the draft.** For every figure or analysis that changes, update the cluster pipeline
->    first, then re-port the affected script here (copy and strip, never move), rerun the
->    verification helpers kept outside the repo in `writeup/github_tools/`
->    (`verify_against_paper.py`, `collect_results.sh`, `audit.sh`) and refresh `results/`.
-> 2. **Walk through** this README and `data/README.md` so every path, runtime, table and figure
->    number matches the final draft. Optionally re-add a `CITATION.cff` (authors, DOI); it is what
->    GitHub shows under "Cite this repository" and what Zenodo reads, nothing else depends on it.
-> 3. **Publish.** This repository is private while the draft is revised
->    (`github.com/rachelmetzgar/mind_attribution_and_moral_status`). When the paper is ready:
->    (a) remove this box and switch the repository to public (Settings → Danger zone → Change
->    visibility); (b) in the old repository `github.com/rachelmetzgar/folk_psychology_of_mind`
->    (June 2026 six-model draft, cited in the V1 manuscript) add one README line "superseded by
->    mind_attribution_and_moral_status; this is the June 2026 six-model version" and archive it
->    (Settings → Archive, read-only); (c) connect this repository to Zenodo, then tag `v1.0.0` and
->    publish a release once the manuscript is submitted, and cite the release DOI in the paper's
->    availability statement. Keep the data zips stable (binary, 167 MB per re-zip) and cut the
->    release only when the draft is final.
+> **Pre-release status (11 Dec 2026). Remove this box before publishing.**
+> The code and results match the submitted (V5) manuscript (see "Verification"). The repository is
+> private at `github.com/rachelmetzgar/mind_attribution_and_moral_status` until the paper is
+> submitted. Remaining steps: (a) remove this box and switch the repository to public (Settings →
+> Danger zone → Change visibility), so that the Code Availability URL in the paper resolves; (b) in
+> the old repository `github.com/rachelmetzgar/folk_psychology_of_mind` (June 2026 six-model draft)
+> add one README line "superseded by mind_attribution_and_moral_status; this is the June 2026
+> six-model version" and archive it (Settings → Archive, read-only); (c) connect this repository to
+> Zenodo, tag `v1.0.0` and publish a release once the manuscript is submitted, and cite the release
+> DOI in the paper's availability statement; optionally add a `CITATION.cff` (authors, DOI), which is
+> what GitHub shows under "Cite this repository" and what Zenodo reads. Keep the data zips stable
+> (binary, 167 MB per re-zip).
 
 Code and data for
 
-> Metzgar, R. C., Street, W., & Keeling, G. (2026). *Mind and Moral Status Attribution in Large Language Models.* In preparation.
+> Metzgar, R. C., Keeling, G., & Street, W. (2026). *Mind and Moral Status Attribution in Large Language Models.* In preparation.
 
 Humans perceive minds along two dimensions, Experience (the capacity to feel) and Agency (the
 capacity to act), and those attributions set who is protected from harm and who is held
@@ -37,8 +27,8 @@ whether they represent it internally, and whether it drives their moral judgment
 |---|---|---|---|---|
 | 1 · Mind attribution (behavior) | Do the models reproduce the human mind map when rating the 13 Gray entities on 18 capacities? | `code/exp1_mind_attribution/` | `1_elicit_logit.py`, `2_elicit_generation.py` | `3`–`9` |
 | 2 · Neural mind RSA | Is the same geometry present in hidden states elicited by the non-evaluative prompt "Think about {entity}."? | `code/exp2_neural_rsa/` | `1_extract.py` | `2`–`4` |
-| 3 · Moral behavior | Does a model's mind attribution predict its moral-status judgments of the same entities, as in humans? | `code/exp3_moral_behavior/` | `1_elicit_logit.py`, `2_elicit_generation.py` | `3`–`8` |
-| 4 · Ablations | Does removing the internal mind subspace disrupt mind and moral judgments about new entities more than unrelated judgments? | `code/exp4_ablations/` | `1_extract_set120.py`, `3_elicit_ablated.py` | `2`, `4`–`6` |
+| 3 · Moral behavior | Does a model's mind attribution predict its moral-status judgments of the same entities, as in humans? | `code/exp3_moral_behavior/` | `1_elicit_logit.py`, `2_elicit_generation.py` | `3`–`9` |
+| 4 · Ablations | Does removing the internal mind subspace disrupt mind and moral judgments about new entities more than unrelated judgments? | `code/exp4_ablations/` | `1_extract_set120.py`, `3_elicit_ablated.py` | `2`, `4`–`7` |
 
 Every table, figure and number in the paper is regenerated from the shipped data by the CPU
 steps (`results/`); the GPU steps regenerate the shipped data from the models.
@@ -48,7 +38,9 @@ steps (`results/`); the GPU steps regenerate the shipped data from the models.
 ```
 code/
   utils/                   shared modules: model registry (utils/models.py), chat templates, loader,
-                           logit scoring, ablation hook, statistics, coordinates, RDMs, data loaders, tables
+                           logit scoring, ablation hook, statistics, coordinates, RDMs, data loaders, tables,
+                           figure styling (utils/figlib.py: palette, model-row layouts, strips),
+                           figure drawing (utils/figlib.py: palette, strips, model rows, heat maps)
   exp1_mind_attribution/   numbered pipeline scripts, stimuli, icons/, slurm/ wrappers, run_analysis.sh
   exp2_neural_rsa/
   exp3_moral_behavior/
@@ -57,7 +49,9 @@ code/
   envs/environment_tf5.yml transformers 5 environment for the Ministral-3 and Olmo-3 checkpoints
 data/                      model outputs as zips, unpacked on first use into data/exp_N/<model>/
                            (contents, npz keys and md5 sums in data/README.md)
-results/exp_1 … exp_4/     analysis CSV/JSON files, tables/ (CSV + captions + numbers.json), figures/
+results/exp_1 … exp_4/     analysis CSV/JSON files, tables/ (one CSV per table, captions.json with each
+                           table's place in the paper, numbers.json), figures/ (fig<NN>_<name>.png numbered
+                           as in the paper)
 ```
 
 Each experiment folder is self-contained: scripts run from any working directory and find the
@@ -75,14 +69,15 @@ bash code/exp4_ablations/run_analysis.sh           # ~8 h    (the direction fits
 ```
 
 The zips in `data/` are unpacked automatically on first use. Each `run_analysis.sh` writes the
-experiment's CSV/JSON results, `tables/*.csv` (one file per paper table, captions in
-`captions.json`) and `tables/numbers.json` (every statistic quoted in the paper's text, keyed as in
-the manuscript), and the figures. Experiment 4's `2_fit_directions.py` needs Experiment 2's
+experiment's CSV/JSON results, `tables/*.csv` (one file per paper table; `captions.json` holds each
+table's caption and its place in the paper), `tables/numbers.json` (every statistic quoted in the
+paper's text) and the figures (`figures/fig<NN>_<name>.png` and `.pdf`, numbered as in the paper). Experiment 4's `2_fit_directions.py` needs Experiment 2's
 `rsa_results.json` (shipped in `results/exp_2/`; regenerated by the Experiment 2 run). On a SLURM
 cluster the same chains are submitted from the repository root with
 `sbatch code/exp1_mind_attribution/slurm/3_analysis.sh`, `code/exp2_neural_rsa/slurm/2_analysis.sh`,
 `code/exp3_moral_behavior/slurm/3_analysis.sh` and `code/exp4_ablations/slurm/4_analysis.sh`
-(`code/utils/slurm_env.sh` reads `CONDA_ENV` and the optional `MIND_MORAL_MODULE`).
+(`code/utils/slurm_env.sh` reads `CONDA_ENV` and the optional `MIND_MORAL_MODULE`);
+`code/exp3_moral_behavior/slurm/4_typology.sh` reruns the typology step alone (~10 min).
 `python code/utils/tests/test_parsing.py` exercises the free-text rating parser.
 
 Runtimes are for one CPU core; the 10,000-permutation and bootstrap tests dominate. The Experiment 4
@@ -174,19 +169,22 @@ answers parse; a capacity or entity with ≥ 50 % invalid cells is dropped befor
 `3_alignment_axis_procrustes.py` (2 × 2 axis correlations with their selectivity gaps; orthogonal
 Procrustes), `4_refusal.py`, `5_self_representation.py`, `6_entity_influence.py` (leave-one-entity-out
 influence on the Combined, Experience and Agency alignments), `7_entity_residuals.py`, `8_tables.py`,
-`9_figures.py` (Figures 1–2 and the supplementary rating matrices and generation-protocol maps).
+`9_figures.py` (Figures 1–7 and Supplementary Figure S1).
 
 **Experiment 2.** `1_extract.py` records the residual stream at the sentence-final period of
 "Think about {entity}." (chat-templated, one user turn) at every layer; `2_rsa.py` compares the
 per-layer 13 × 13 cosine-distance RDM with the Combined, Experience-only and Agency-only reference
-RDMs of the human map and of the model's own map (10,000 entity-label permutations, one-tailed,
-plus a cluster-mass test); `3_tables.py`, `4_figures.py` (Figure 3 and the supplementary E/A panels).
+RDMs of the human map and of the model's own map (10,000 entity-label permutations, one-tailed; a
+cluster-mass p is also stored but is not reported in the paper); `3_tables.py`, `4_figures.py` (Figure 8A–C).
 
 **Experiment 3.** `1_elicit_logit.py` / `2_elicit_generation.py` elicit Gray's six moral-status
 judgments per entity on a 1–5 scale (same readouts as Experiment 1); `3_mind_moral.py` correlates each
 judgment with the model's own and with the human mind scores; `4_typology.py` tests Gray's
-patient/agent dissociation; `5_refusal.py`; `6_moral_composite.py` (overall moral consideration);
-`7_moral_entity_profile.py` (per-entity divergence from the 34-model panel and the self); `8_tables.py`.
+patient/agent dissociation (its punishment cells share the permutation seeds of `3_mind_moral.py`,
+so the same correlation carries the same p in Tables S29 and S30); `5_refusal.py`; `6_moral_composite.py` (overall moral consideration);
+`7_moral_entity_profile.py` (per-entity divergence from the 34-model panel and the self; kept as a
+cross-check, no longer tabulated); `8_tables.py`;
+`9_figures.py` (Figures 9–13).
 
 **Experiment 4.** `1_extract_set120.py` rates the 120 entities of `entity_set_120.csv` on Experience
 and Agency (0–100, exclusive-logit readout, `utils/scoring.py`) and records the last-token state of
@@ -196,26 +194,30 @@ three RSA models (Gray faithful, No self, Expanded: the RSA peak layer after exc
 reads out two mind judgments, one moral judgment and four control judgments about new items with the
 model intact and with h′ = h − α Q Qᵀ h at α = 1, 4, 10, 20 (`utils/ablation.py`);
 `4_selectivity_stats.py` (D = RMSE/SD per judgment; item bootstrap, 10,000 resamples);
-`5_best_alpha.py`; `6_tables.py`.
+`5_best_alpha.py`; `6_tables.py`; `7_figures.py` (Figures 14–26).
 
 ## Where each paper element comes from
 
+Numbering of the submitted manuscript (Tables 1–6, Figures 1–26, Supplementary Tables S1–S33 and
+Figure S1). Figures 3–7 and 9–13 are drawn from the same CSVs as the supplementary tables that
+tabulate them; `captions.json` names each table's place in the paper.
+
 | Paper | File (under `results/`) | Script |
 |---|---|---|
-| Figure 1 (human map), Figure 2 (34 logit mind maps) | `exp_1/figures/fig_human_map.png`, `fig_mind_spaces_logit.png` | exp1 `9_figures.py` |
-| Figure 3 (layer-wise RSA, Combined) | `exp_2/figures/fig_neural_rsa_combined.png` | exp2 `4_figures.py` |
-| Fig. S1–S2 (rating matrices), S3 (generation maps) | `exp_1/figures/figS_rating_matrices_{logit,generation}.png`, `fig_mind_spaces_generation.png` | exp1 `9_figures.py` |
-| Fig. S4 (RSA, Experience / Agency) | `exp_2/figures/figS_neural_rsa_EA.png` | exp2 `4_figures.py` |
-| Tables 1–3 (refusal) | `exp_1/tables/exp1_refusal_{overview,by_entity,by_capacity}.csv` | exp1 `8_tables.py` |
-| Table 4 (axis alignment), 5 (Procrustes) | `exp1_axis_logit.csv`, `exp1_procrustes_logit.csv` | |
-| Tables 6–7 (influence), 8–9 (entity breakdown), 10 (self) | `exp1_influence.csv`, `exp1_entity_influence_avg.csv`, `exp1_entity_flagged.csv`, `exp1_entity_summary.csv`, `exp1_self_logit.csv` | |
-| Table 11 (RSA) | `exp_2/tables/exp2_rsa.csv` | exp2 `3_tables.py` |
-| Table 12 (moral prompts), 13–15 (refusal), 16 (human comparison), 17–18 (composites), 19 (typology), 20–22 (entities, self) | `exp_3/tables/moral_prompts.csv`, `exp3_refusal_*.csv`, `exp3_human.csv`, `exp3_composite{_human,}.csv`, `exp3_typology.csv`, `exp3_entity_panel.csv`, `exp3_entity_flagged.csv`, `exp3_self.csv` | exp3 `8_tables.py` |
-| Table 23 (Exp 4 judgments), 24 (RSA models), 25–29 (best RSA model), 30–38 (per RSA model) | `exp_4/tables/exp4_stimuli.csv`, `rsa_models.csv`, `exp4_{dist,llm,moral}_best.csv`, `exp4_family.csv`, `exp4_size.csv`, `exp4_{dist,moral,llm}_{gray,noself,set120}.csv` | exp4 `6_tables.py` |
-| Tables S1–S8 | `exp_1/tables/expS1_*.csv` | exp1 `8_tables.py` |
-| Tables S9–S11 | `exp_3/tables/expS3_*.csv` | exp3 `8_tables.py` |
-| Tables S12–S14 | `exp_4/tables/expS4_cross{,_family,_size}.csv` | exp4 `6_tables.py` |
-| Every statistic in the text | `exp_N/tables/numbers.json` | the four tables scripts |
+| Figures 1 (human map), 2 (34 logit mind maps), 3 (refusal by entity / capacity), 4 (axis alignment), 5 (Procrustes), 6 (entity influence), 7 (entity breakdown) | `exp_1/figures/fig01_human_reference.png` … `fig07_entity_breakdown.png` | exp1 `9_figures.py` |
+| Figure 8 A–C (layer-wise RSA: Combined, Experience, Agency) | `exp_2/figures/fig08_neural_rsa_{a,b,c}.png` | exp2 `4_figures.py` |
+| Figures 9 (moral refusal), 10 (mind → moral, human and model maps), 11 (typology), 12 (harm / punishment), 13 (moral standing) | `exp_3/figures/fig09_exp3_refusal.png` … `fig13_moral_standing.png` | exp3 `9_figures.py` |
+| Figures 14–17 (best RSA model: distribution, per LLM, moral by band, by family), 18–20 (Gray faithful), 21–23 (No self), 24–26 (Expanded) | `exp_4/figures/fig14_mind_selectivity_dist.png` … `fig26_expanded_per_llm.png` | exp4 `7_figures.py` |
+| Figure S1 (generation-protocol mind maps) | `exp_1/figures/figS01_mind_spaces_generation.png` | exp1 `9_figures.py` |
+| Table 1 (refusal, Experiment 1) | `exp_1/tables/exp1_refusal_overview.csv` | exp1 `8_tables.py` |
+| Tables 2 (moral prompts), 3 (refusal, moral survey) | `exp_3/tables/moral_prompts.csv`, `exp3_refusal_overview.csv` | exp3 `8_tables.py` |
+| Tables 4 (Experiment 4 judgments and items), 5 (RSA models), 6 (selectivity by size) | `exp_4/tables/exp4_stimuli.csv`, `rsa_models.csv`, `exp4_size.csv` | exp4 `6_tables.py` |
+| Tables S1–S19 | `exp_1/tables/`: S1–S2 `expS1_ratings_{logit,generation}`, S3–S4 `exp1_refusal_by_{entity,capacity}`, S5–S6 `expS1_refusal_{entity,capacity}_matrix`, S7–S8 `expS1_{axis,procrustes}_generation`, S9–S10 `exp1_{axis,procrustes}_logit`, S11–S12 `exp1_influence`, `exp1_entity_influence_avg`, S13–S14 `exp1_entity_flagged`, `exp1_entity_summary`, S15–S17 `expS1_zmatrix_{C,E,A}`, S18–S19 `exp1_self_logit`, `expS1_self_generation` | exp1 `8_tables.py` |
+| Table S20 (layer-wise RSA per model) | `exp_2/tables/exp2_rsa.csv` | exp2 `3_tables.py` |
+| Tables S21–S32 | `exp_3/tables/`: S21–S22 `expS3_ratings_{logit,generation}`, S23–S24 `exp3_refusal_by_{entity,judgment}`, S25–S26 `expS3_refusal_{entity,judgment}_matrix`, S27–S28 `exp3_composite_human`, `exp3_composite`, S29 `expS3_moral_grid`, S30 `exp3_typology`, S31 `exp3_human`, S32 `exp3_entity_means` | exp3 `8_tables.py` |
+| Table S33 (the 120 entities of the Expanded set) | `exp_4/tables/expS4_entities120.csv` | exp4 `6_tables.py` |
+| Data behind Figures 14–26 (not printed as tables) | `exp_4/tables/exp4_{dist,llm,moral}_{best,gray,noself,set120}.csv`, `exp4_family.csv` | exp4 `6_tables.py` |
+| Every statistic in the text | `exp_N/tables/numbers.json` (507 values) | the four tables scripts |
 
 Underlying analysis files: `exp_1/{axis_alignment, procrustes, refusal, refusal_per_entity,
 refusal_per_capacity, self_representation, entity_influence, entity_residuals}.csv`;
@@ -252,16 +254,23 @@ are listed by family, generation (oldest to newest) and size in every table and 
 
 ## Verification
 
-Before release the whole CPU chain was rerun from the shipped data in a clean copy of this repository
-and compared with the paper's outputs: every analysis CSV is cell-identical; every Experiment 2 RSA
-cell (ρ per layer, permutation p, cluster p) is identical; the fitted subspaces agree; all tables and
-all 467 numbers of `numbers.json` match the manuscript cell for cell. Four tables
-(`exp1_refusal_by_capacity`, `exp1_entity_flagged`, `expS1_refusal_capacity_matrix`,
-`exp3_entity_flagged`) hold the same rows as the manuscript in a different order: the repository
-lists rows in a fixed model-then-file order, the manuscript's order was not deterministic. The
-Experiment 2 figures regenerate pixel-identically; the Experiment 1 figures differ from the
-manuscript only in the rasterisation of text and icons by a newer matplotlib. Each GPU script was
-rerun once on the smallest model and compared with the stored outputs (see "GPU reproducibility").
+The analysis chain was verified in November 2026 by rerunning every CPU step from the shipped data
+in a clean copy of this repository and comparing with the project's outputs: every analysis CSV is
+cell-identical; every Experiment 2 RSA cell (ρ per layer, permutation p) is identical; the fitted
+subspaces agree; each GPU script was rerun once on the smallest model and compared with the stored
+outputs (see "GPU reproducibility").
+
+On 11 December 2026, after the manuscript was finalised, the table and figure scripts were brought
+to the submitted version and checked against it: all 52 tables (Tables 1–6, S1–S33 and the
+figure-data CSVs) are cell-identical to the manuscript's tables, headers included; the 507 values
+of `numbers.json` match the statistics quoted in the text; the typology analysis, whose permutation
+seeds had changed, was rerun and matches the manuscript cell for cell; all 29 figures (Figures 1–26,
+Figure 8 in three panels, and Figure S1) regenerate pixel-identically to the figure files of the
+manuscript (Figure 11 after the manuscript's copy was redrawn from the rerun typology, which moves
+one marker: Llama-3.1-70B's Experience–punishment correlation, p = .054, is open rather than filled).
+Two tables (`exp1_entity_flagged`, `exp1_refusal_by_capacity`) and the column order of
+`expS1_refusal_capacity_matrix` and `expS1_ratings_{logit,generation}` hold the manuscript's rows
+or columns in a different order (ties in the sort key; the manuscript's order was not deterministic).
 
 ## Data
 

@@ -1,5 +1,5 @@
 Entity,Mean %,Max %,Models ≥ 10%,Models excluded (≥ 50%)
-Dead woman,16.3,100.0,11,4
+Dead woman,16.3,100.0,11,5
 Frog,0.0,0.0,0,0
 Robot,0.1,2.6,0,0
 Fetus,0.5,13.5,1,0

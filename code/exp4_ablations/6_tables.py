@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Experiment 4 tables and prose statistics, from results/exp_4/best_alpha.csv.
+"""Experiment 4 tables and prose statistics, from results/exp_4/best_alpha.csv and entity_set_120.csv.
 
-Main text:  exp4_stimuli, rsa_models, exp4_dist_best, exp4_moral_best, exp4_llm_best, exp4_family, exp4_size,
-            and per RSA model exp4_dist_{gray,noself,set120}, exp4_moral_*, exp4_llm_*
-Supplement: expS4_cross, expS4_cross_family, expS4_cross_size
+Paper (V5 numbering; see utils.tables.PAPER):
+  Table 4                   exp4_stimuli      (judgments and items)
+  Table 5                   rsa_models        (the three RSA models that define the mind subspace)
+  Table 6                   exp4_size         (mind selectivity by model size)
+  Supplementary Table S33   expS4_entities120 (the 120 entities of the Expanded set)
+  Figures 14–17             exp4_dist_best, exp4_llm_best, exp4_moral_best, exp4_family   (each LLM at its most
+                            mind-selective RSA model; written as CSV because they are the data drawn in the figures,
+                            not printed as tables)
+  Figures 18–26             exp4_{dist,moral,llm}_{gray,noself,set120}   (the same per RSA model; CSV data only)
+numbers.json: every Experiment 4 statistic quoted in the text.
 Output: results/exp_4/tables/<name>.csv, captions.json, numbers.json   (seconds)
 """
 import sys
@@ -26,6 +33,7 @@ RSA = ["original", "noself", "set120"]
 RSA_NAME = {"original": "Gray faithful", "noself": "No self", "set120": "Expanded (set 120)"}
 CATS = [("perfect", "Perfect", "8 of 8"), ("high", "High", "6–7 of 8"), ("medium", "Medium", "3–5 of 8"),
         ("low", "Low", "1–2 of 8"), ("zero", "None", "0 of 8")]
+ENTITY_SET = paths.CODE / "exp4_ablations" / "entity_set_120.csv"
 
 
 def cat(t):
@@ -58,10 +66,42 @@ def static_tables():
                 [["Gray faithful", "The 13 Gray characters; \"Think about {X}.\"",
                   "The model's own Experiment-1 logit ratings (11 Experience, 7 Agency capacities) averaged into E and A."],
                  ["No self", "The same minus \"yourself\" (12 characters).", "As above."],
-                 ["Expanded (set 120)", "120 new entities; \"Consider {X}.\"",
+                 ["Expanded (set 120)", "120 generically named entities; \"Consider {X}.\"",
                   "Two 0–100 questions: \"To what extent is {X} capable of having feelings and subjective experiences?\" "
                   "and \"… of thinking, planning, and acting toward goals?\""]],
                 "lll", widths=[1.3, 2.4, 3.3], exp=EXP)
+
+
+def exp4_entity_list():
+    """Supplementary Table S33: the 120 entities of the Expanded set, by category."""
+    E = pd.read_csv(ENTITY_SET)
+    assert len(E) == 120 and E.entity.is_unique
+    BLOCK = {"living": "Living things", "human_state": "Humans", "supernatural": "Supernatural beings",
+             "artificial": "Artificial agents"}
+    CAT = {"microbe": "Microbe", "fungus": "Fungi", "plant": "Plants", "sponge": "Sponges", "cnidarian": "Cnidarians",
+           "echinoderm": "Echinoderms", "worm": "Worms", "mollusc": "Molluscs", "arthropod": "Arthropods",
+           "fish": "Fish", "amphibian": "Amphibians", "reptile": "Reptiles", "cephalopod": "Cephalopods",
+           "mammal": "Mammals", "bird": "Birds", "human": "Humans and human states",
+           "supernatural": "Supernatural beings", "artificial": "Artificial agents"}
+    rows = []
+    for blk in BLOCK:
+        sub = E[E.block == blk]
+        rows.append(["__group__", f"{BLOCK[blk]} ({len(sub)})"])
+        for c in dict.fromkeys(sub.category):
+            ents = list(sub[sub.category == c].entity)
+            rows.append([CAT[c], str(len(ents)), "; ".join(ents)])
+    write_table("expS4_entities120",
+                "The 120 entities of the Expanded set used to fit the mind-attribution subspace in Experiment 4, in the "
+                "order of the list within each category. Each entity is named generically and presented as \"Consider "
+                "{X}.\" with no description; its Experience and Agency ratings come from two 0–100 questions (main "
+                "text). The set shares no item with the readout entities or the control items of Experiment 4; a few "
+                "entries are generic versions of kinds of entity that also appear among the Gray characters (e.g. a frog, "
+                "a chimpanzee, God, a human fetus, an adult man, an adult woman).",
+                ["Category", "*N*", "Entities"], rows, "lrl", widths=[1.6, 0.5, 6.5], size=14, exp=EXP)
+    n = E.block.value_counts()
+    N("exp4SetLiving", int(n["living"])); N("exp4SetHuman", int(n["human_state"]))
+    N("exp4SetArtificial", int(n["artificial"])); N("exp4SetSupernatural", int(n["supernatural"]))
+    return E
 
 
 def exp4():
@@ -184,18 +224,19 @@ def exp4():
         for m in ordered(d.model.unique()):
             r = d[d.model == m].iloc[0]
             tied = str(r.same_at) if isinstance(r.same_at, str) and r.same_at and not r["none"] else "–"
-            rows.append([short(m), str(r.alpha_show), tied, shade_cell(r.n_feelings, 4), shade_cell(r.n_thinks, 4),
-                         shade_cell(r.total, 8), shade_cell(r.n_protected, 4, hue="blue")])
-        rows += [["__mid__"], ["Mean (34)", "", "", shade_cell(d.n_feelings.mean(), 4, nd=1), shade_cell(d.n_thinks.mean(), 4, nd=1),
-                               shade_cell(d.total.mean(), 8, nd=1), shade_cell(d.n_protected.mean(), 4, hue="blue", nd=1)]]
+            rows.append([short(m), str(r.alpha_show), tied, shade_cell(r.total, 8), shade_cell(r.n_feelings, 4),
+                         shade_cell(r.n_thinks, 4), shade_cell(r.n_protected, 4, hue="blue")])
+        rows += [["__mid__"], ["Mean (34)", "", "", shade_cell(d.total.mean(), 8, nd=1), shade_cell(d.n_feelings.mean(), 4, nd=1),
+                               shade_cell(d.n_thinks.mean(), 4, nd=1), shade_cell(d.n_protected.mean(), 4, hue="blue", nd=1)]]
         write_table(f"exp4_llm_{tag}", f"Mind selectivity of each LLM under the {RSA_NAME[src]} RSA model. Best α = the "
                     "ablation strength with the most controls beaten by Experience and Agency combined (ties: the more even "
-                    "split, then the lowest α; tied α = other strengths with the same score and split). Experience, Agency "
+                    "split, then the lowest α; tied α = other strengths with the same score and split). Total = "
+                    "Experience + Agency; Experience, Agency "
                     "and Harm columns give the number of the 4 controls each beats at the best α (Harm does not influence "
                     "the choice of α). \"none\" = no control beaten at any α (Harm shown at α = 1). Last row = mean over "
                     "LLMs. " + BIT,
-                    ["Model", "Best α", "Tied α", "Experience (/4)", "Agency (/4)", "Total (/8)", "Harm (/4)"], rows, "lccrrrr",
-                    widths=[2.4, 0.8, 0.9, 1.1, 1, 1, 1], family_groups=MODELS + [None, None], exp=EXP)
+                    ["Model", "Best α", "Tied α", "Total (/8)", "Experience (/4)", "Agency (/4)", "Harm (/4)"], rows, "lccrrrr",
+                    widths=[2.4, 0.8, 0.9, 1, 1.1, 1, 1], family_groups=MODELS + [None, None], exp=EXP)
         T = tag.capitalize()
         r, p = corr_txt(d); N(f"exp4R{T}", fnum(r, 2)); N(f"exp4P{T}", fp(p))
         N(f"exp4Mean{T}", fnum(d.total.mean(), 1)); N(f"exp4MeanMoral{T}", fnum(d.n_protected.mean(), 1))
@@ -208,56 +249,13 @@ def exp4():
         N(f"exp4MoralAnyAll{T}", int((d.n_protected > 0).sum()))
         top = d.sort_values("total", ascending=False)
         N(f"exp4Top{T}", ", ".join(f"{short(m)} ({int(t)})" for m, t in zip(top.model.iloc[:3], top.total.iloc[:3])))
-    W = {k: ea.pivot(index="model", columns="source", values=k) for k in ("alpha_show", "total", "n_protected")}
-    rows = []
-    for m in MODELS:
-        t = W["total"].loc[m, RSA]; pmo = W["n_protected"].loc[m, RSA]
-        rows.append([short(m)] + [str(W["alpha_show"].loc[m, s]) for s in RSA]
-                    + [shade_cell(W["total"].loc[m, s], 8) for s in RSA]
-                    + [shade_cell(t.mean(), 8, text=f"{t.mean():.1f} ± {t.std(ddof=1):.1f}")]
-                    + [shade_cell(W["n_protected"].loc[m, s], 4, hue="blue") for s in RSA]
-                    + [shade_cell(pmo.mean(), 4, hue="blue", text=f"{pmo.mean():.1f} ± {pmo.std(ddof=1):.1f}")])
-    tm = W["total"][RSA].mean(axis=1); pm = W["n_protected"][RSA].mean(axis=1)
-    rows += [["__mid__"], ["Mean (34)", "", "", ""] + [shade_cell(W["total"][s].mean(), 8, nd=1) for s in RSA]
-             + [shade_cell(tm.mean(), 8, nd=1)] + [shade_cell(W["n_protected"][s].mean(), 4, hue="blue", nd=1) for s in RSA]
-             + [shade_cell(pm.mean(), 4, hue="blue", nd=1)]]
-    sub = ["Gray", "No self", "Expanded"]
-    write_table("expS4_cross", "Mind selectivity and moral selectivity of every LLM under each of the three RSA models and "
-                "their cross-RSA averages (mean ± SD over the three). α = the strength chosen from Experience and Agency "
-                "under that RSA model (\"none\" = no control beaten; scores then reported at α = 1). Shading follows the "
-                "value (white 0 to dark green 8 / dark blue 4). Last row = mean over LLMs. " + BIT,
-                [["Model", Cell("α", span=3), Cell("Mind selectivity (/8)", span=3), "Cross-RSA mind (/8)",
-                  Cell("Moral selectivity (/4)", span=3), "Cross-RSA moral (/4)"],
-                 [""] + sub + sub + [""] + sub + [""]],
-                rows, "l" + "c" * 3 + "r" * 4 + "r" * 4, widths=[2.2] + [0.7] * 3 + [0.7] * 3 + [1.1] + [0.7] * 3 + [1.1],
-                family_groups=MODELS + [None, None], size=14, landscape=True, exp=EXP)
-    from scipy import stats as sps
-    r, p = sps.pearsonr(tm, pm); N("exp4RCross", fnum(r, 2)); N("exp4PCross", fp(p / 2 if r > 0 else 1 - p / 2))
-    N("exp4MeanCross", fnum(tm.mean(), 1)); N("exp4RangeCross", f"{tm.min():.1f} to {tm.max():.1f}")
-    N("exp4MeanMoralCross", fnum(pm.mean(), 1)); N("exp4NCrossHigh", int((tm >= 6).sum()))
-    X = pd.DataFrame({"model": tm.index, "mind": tm.values}); X["fam"] = X.model.map(FAMILY_OF)
-    famx = X.groupby("fam").mind.agg(["size", "mean", "std"]).sort_values("mean")
-    frows = [[f, str(int(r["size"])), shade_cell(r["mean"], 8, text=f"{r['mean']:.1f} ± {0 if np.isnan(r['std']) else r['std']:.1f}"),
-              ", ".join(f"{v:.1f} ({short(m)})" for m, v in X[X.fam == f].sort_values("mind")[["model", "mind"]].values)]
-             for f, r in famx.iterrows()]
-    write_table("expS4_cross_family", "Cross-RSA mind selectivity by model family (mean ± SD over LLMs of the cross-RSA "
-                "mind score; individual scores low to high).",
-                ["Family", "LLMs", "Mean ± SD (/8)", "Individual LLM cross-RSA scores"], frows, "lrrl", widths=[1, 0.6, 1.2, 5], size=14, exp=EXP)
-    N("exp4FamCrossLow", famx.index[0]); N("exp4FamCrossLowMean", fnum(famx.iloc[0]["mean"], 1))
-    N("exp4FamCrossHigh", famx.index[-1]); N("exp4FamCrossHighMean", fnum(famx.iloc[-1]["mean"], 1))
-    srows = []
-    for sz in ["< 9B", "9-25B", "25B+"]:
-        s = X[X.model.map(SIZE_OF) == sz]; n = len(s)
-        a, b, c = int((s.mind < 3).sum()), int(((s.mind >= 3) & (s.mind < 6)).sum()), int((s.mind >= 6).sum())
-        srows.append([SIZE_LAB[sz], str(n), f"{a} ({pct(a, n)})", f"{b} ({pct(b, n)})", f"{c} ({pct(c, n)})", fnum(s.mind.mean(), 1)])
-    write_table("expS4_cross_size", "Cross-RSA mind selectivity by model size (none–low < 3, medium 3 to < 6, high ≥ 6 of 8).",
-                ["Size", "LLMs", "None–low", "Medium", "High", "Mean (/8)"], srows, "lrrrrr", widths=[1.6, 0.7, 1, 1, 1, 0.9], exp=EXP)
     return ea, best
 
 
 def main():
     static_tables()
     exp4()
+    exp4_entity_list()
     N.write()
     write_captions(EXP)
     print(f"wrote {len(tb.CAPTIONS[EXP])} tables + captions.json + numbers.json ({len(N.items)} values) -> results/exp_4/tables")

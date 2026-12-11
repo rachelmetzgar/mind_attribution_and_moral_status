@@ -5,7 +5,10 @@ CSV files to results/exp_N/tables/<name>.csv, with the captions in captions.json
 statistic quoted in the paper's prose in numbers.json (keyed as in the manuscript source).
 
 Cell texts use a small markup (_{x} subscript, ^{x} superscript, *x* italic, **x** bold) that is
-flattened to plain text for CSV; a statistic with its p-value underneath becomes "r (p)".
+flattened to plain text for CSV; a two-line cell (a statistic with its p-value, or a mean with its SD,
+underneath) becomes "r (p)" / "mean (SD)". captions.json records, for every table, its caption and where
+it appears in the paper (PAPER below: Tables 1-6 of the main text, Supplementary Tables S1-S33, or the
+data drawn in one of Figures 3-26).
 Conventions: rows ordered family -> generation (oldest -> newest) -> size (utils.models);
 significance = raw p < .05, one-tailed where directional, no correction; means reported with
 medians; the stimulus set is always the verbatim Gray et al. descriptions.
@@ -34,6 +37,68 @@ HUMAN_SELF = (0.76, 0.92)
 GRAY_R = {("E", "harm"): 0.85, ("A", "harm"): 0.26, ("E", "punishment"): 0.22, ("A", "punishment"): 0.82}
 STARS_NOTE = "^{*}p < .05, ^{**}p < .01, ^{***}p < .001"
 BIT = "(4-bit) marks 70B-class models run with 4-bit weights."
+# notes shared by the four mean-rating tables of the supplement (S1, S2, S21, S22)
+RATING_NOTE_N = "a superscript gives the number of models contributing when fewer than 34"
+RATING_ORDER_NOTE = ("Rows are ordered by the human Combined mind score (Gray et al. 2007), ascending, as in the entity heat "
+                     "maps of the main text.")
+
+# Where each generated table appears in the paper (V5 numbering: Tables 1-6 in the main text, Supplementary
+# Tables S1-S33, Figures 1-26). "Figure n" = the CSV holds the numbers drawn in that figure; a table listed with
+# a figure only is not printed as a table anywhere in the paper.
+PAPER = {
+    "exp1_refusal_overview": "Table 1",
+    "moral_prompts": "Table 2",
+    "exp3_refusal_overview": "Table 3",
+    "exp4_stimuli": "Table 4",
+    "rsa_models": "Table 5",
+    "exp4_size": "Table 6",
+    "expS1_ratings_logit": "Supplementary Table S1",
+    "expS1_ratings_generation": "Supplementary Table S2",
+    "exp1_refusal_by_entity": "Supplementary Table S3; data of Figure 3A",
+    "exp1_refusal_by_capacity": "Supplementary Table S4; data of Figure 3B",
+    "expS1_refusal_entity_matrix": "Supplementary Table S5",
+    "expS1_refusal_capacity_matrix": "Supplementary Table S6",
+    "expS1_axis_generation": "Supplementary Table S7",
+    "expS1_procrustes_generation": "Supplementary Table S8",
+    "exp1_axis_logit": "Supplementary Table S9; data of Figure 4",
+    "exp1_procrustes_logit": "Supplementary Table S10; data of Figure 5",
+    "exp1_influence": "Supplementary Table S11",
+    "exp1_entity_influence_avg": "Supplementary Table S12; data of Figure 6",
+    "exp1_entity_flagged": "Supplementary Table S13",
+    "exp1_entity_summary": "Supplementary Table S14; data of Figure 7",
+    "expS1_zmatrix_C": "Supplementary Table S15",
+    "expS1_zmatrix_E": "Supplementary Table S16",
+    "expS1_zmatrix_A": "Supplementary Table S17",
+    "exp1_self_logit": "Supplementary Table S18",
+    "expS1_self_generation": "Supplementary Table S19",
+    "exp2_rsa": "Supplementary Table S20",
+    "expS3_ratings_logit": "Supplementary Table S21",
+    "expS3_ratings_generation": "Supplementary Table S22",
+    "exp3_refusal_by_entity": "Supplementary Table S23; data of Figure 9A",
+    "exp3_refusal_by_judgment": "Supplementary Table S24; data of Figure 9B",
+    "expS3_refusal_entity_matrix": "Supplementary Table S25",
+    "expS3_refusal_judgment_matrix": "Supplementary Table S26",
+    "exp3_composite_human": "Supplementary Table S27; data of Figure 10A",
+    "exp3_composite": "Supplementary Table S28; data of Figure 10B",
+    "expS3_moral_grid": "Supplementary Table S29",
+    "exp3_typology": "Supplementary Table S30; data of Figure 11",
+    "exp3_human": "Supplementary Table S31; data of Figure 12",
+    "exp3_entity_means": "Supplementary Table S32; data of Figure 13",
+    "expS4_entities120": "Supplementary Table S33",
+    "exp4_dist_best": "data of Figure 14 (not printed as a table)",
+    "exp4_llm_best": "data of Figure 15 (not printed as a table)",
+    "exp4_moral_best": "data of Figure 16 (not printed as a table)",
+    "exp4_family": "data of Figure 17 (not printed as a table)",
+    "exp4_dist_gray": "data of Figure 18 (not printed as a table)",
+    "exp4_moral_gray": "data of Figure 19 (not printed as a table)",
+    "exp4_llm_gray": "data of Figure 20 (not printed as a table)",
+    "exp4_dist_noself": "data of Figure 21 (not printed as a table)",
+    "exp4_moral_noself": "data of Figure 22 (not printed as a table)",
+    "exp4_llm_noself": "data of Figure 23 (not printed as a table)",
+    "exp4_dist_set120": "data of Figure 24 (not printed as a table)",
+    "exp4_moral_set120": "data of Figure 25 (not printed as a table)",
+    "exp4_llm_set120": "data of Figure 26 (not printed as a table)",
+}
 
 
 def oxford(items, conj="and"):
@@ -61,6 +126,26 @@ def models_of(df):
 
 def mean_median(s, nd=2, signed=True):
     return fnum(s.mean(), nd, signed), fnum(s.median(), nd, signed)
+
+
+def mean_sd_n(x, min_n=20):
+    """Mean, SD (n − 1) and n over the finite values of x (the model dimension of a rating cell)."""
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    assert len(x) >= min_n, len(x)
+    return float(x.mean()), float(x.std(ddof=1)), int(len(x))
+
+
+def sup_n(n, total=None):
+    """Superscript with the number of contributing models when fewer than all of them."""
+    return f"^{{{n}}}" if n < (total or len(MODELS)) else ""
+
+
+def human_order():
+    """The 13 entities by the human Combined mind score (Gray et al. 2007), ascending."""
+    from . import coords
+    h = coords.human_coords()
+    return sorted(coords.ENTS, key=lambda e: (h[e].E + h[e].A) / 2)
 
 
 # ------------------------------------------------------------------ formatting
@@ -131,6 +216,14 @@ def rcell(r, p, nd=2, signed=True, show_p=True, color_if_sig=GREEN, stacked=True
     return Cell(body, bg=color_if_sig if (is_sig(p) and color_if_sig) else None, p=sub)
 
 
+def rpcell(r, p, bg=None, nd=2, signed=True):
+    """Statistic with its p in parentheses on the same line: '−0.66 (p = .984)'."""
+    body = fnum(r, nd, signed)
+    if p not in ("", None) and not (isinstance(p, float) and np.isnan(p)):
+        body += f" ({fp(p)})"
+    return Cell(body, bg=bg)
+
+
 def shade_cell(v, vmax, text=None, hue="green", nd=0):
     """Count cell (shaded proportionally in the Word tables; plain text here)."""
     if v is None or v == "" or (isinstance(v, float) and np.isnan(v)):
@@ -195,10 +288,11 @@ CAPTIONS = {}
 
 def write_table(name, caption, header, rows, align, widths=None, size=16, family_groups=None, gen_groups=None,
                 notes=None, landscape=False, exp=None):
-    """Write results/exp_N/tables/<name>.csv and register its caption. Row markers used by the Word
-    layout ('__mid__' rules, '__group__' label rows) are dropped; family grouping is implicit in the
-    model order."""
+    """Write results/exp_N/tables/<name>.csv and register its caption and its place in the paper (PAPER).
+    Row markers used by the Word layout ('__mid__' rules, '__group__' label rows) are dropped; family
+    grouping is implicit in the model order."""
     assert exp in (1, 2, 3, 4), "write_table needs exp="
+    assert name in PAPER, f"{name}: not in utils.tables.PAPER (where does it appear in the paper?)"
     ncol = len(align)
     out = [_flatten_header(header, ncol)]
     for r in rows:
@@ -216,7 +310,8 @@ def write_table(name, caption, header, rows, align, widths=None, size=16, family
     with open(path, "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows(out)
     CAPTIONS.setdefault(exp, {})[name] = {"caption": markup_to_text(caption),
-                                         "notes": markup_to_text(notes) if notes else None}
+                                         "notes": markup_to_text(notes) if notes else None,
+                                         "paper": PAPER[name]}
     return path
 
 

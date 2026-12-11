@@ -1,7 +1,0 @@
-Family,LLMs,Mean ± SD (/8),Individual LLM cross-RSA scores
-Qwen,7,1.0 ± 0.7,"0.3 (Qwen-3-8B), 0.7 (Qwen-2.5-14B), 0.7 (Qwen-2.5-72B (4-bit)), 1.0 (Qwen-2.5-32B), 1.0 (Qwen-3-32B), 1.3 (Qwen-2.5-7B), 2.3 (Qwen-3-14B)"
-Phi,4,1.2 ± 0.5,"0.7 (Phi-3-medium-14B), 1.0 (Phi-4-14B), 1.7 (Phi-3-mini-3.8B), 1.7 (Phi-4-mini-3.8B)"
-OLMo,5,2.5 ± 1.4,"0.7 (Olmo-3.1-32B), 1.3 (OLMo-2-13B), 3.0 (Olmo-3-7B), 3.3 (OLMo-2-32B), 4.0 (OLMo-2-7B)"
-Gemma,6,2.8 ± 1.6,"1.0 (Gemma-3-12B), 1.3 (Gemma-3-4B), 2.0 (Gemma-3-27B), 3.0 (Gemma-2-2B), 4.3 (Gemma-2-27B), 5.0 (Gemma-2-9B)"
-LLaMA,7,2.9 ± 2.3,"0.7 (Llama-3.2-3B), 1.3 (LLaMA-2-13B), 1.3 (Llama-3.1-8B), 1.7 (LLaMA-3-8B), 3.7 (Llama-3.1-70B (4-bit)), 4.7 (Llama-3.3-70B (4-bit)), 7.0 (LLaMA-2-7B)"
-Mistral,5,3.1 ± 1.6,"1.3 (Mistral-7B), 1.7 (Ministral-3-14B), 3.3 (Mistral-Small-24B), 4.3 (Mistral-Large-123B (4-bit)), 5.0 (Ministral-3-8B)"

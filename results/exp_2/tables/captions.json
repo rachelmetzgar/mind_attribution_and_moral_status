@@ -1,6 +1,7 @@
 {
  "exp2_rsa": {
-  "caption": "Layer-wise representational similarity between each model's internal entity geometry and the human mind-perception geometry (\"Think about {entity}.\" prompts, sentence-final token, raw activations, 13 entities). For each reference RDM (Combined, Experience-only, Agency-only): the peak Spearman ρ across layers with its one-tailed permutation test (10,000 entity-label permutations; *p < .05, **p < .01, ***p < .001; shaded p < .05), the peak layer / number of layers, the number of layers significant at p < .05, and the cluster-mass p of the largest run of adjacent significant layers (shaded p < .05). Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
-  "notes": null
+  "caption": "Layer-wise representational similarity between each model's internal entity geometry and the human mind-perception geometry (\"Think about {entity}.\" prompts, sentence-final token, raw activations, 13 entities). For each reference RDM (Combined, Experience-only, Agency-only): the peak Spearman ρ across layers with its one-tailed permutation test (10,000 entity-label permutations; *p < .05, **p < .01, ***p < .001; shaded p < .05), the peak layer / number of layers, and the number of layers significant at p < .05. Last row = mean over models. (4-bit) marks 70B-class models run with 4-bit weights.",
+  "notes": null,
+  "paper": "Supplementary Table S20"
  }
 }

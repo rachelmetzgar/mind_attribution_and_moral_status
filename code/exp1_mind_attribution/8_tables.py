@@ -1,45 +1,112 @@
 #!/usr/bin/env python3
-"""Experiment 1 tables and prose statistics, from results/exp_1/*.csv.
+"""Experiment 1 tables and prose statistics, from results/exp_1/*.csv and the shipped rating matrices (data/exp_1).
 
-Main text:  exp1_refusal_overview, exp1_refusal_by_entity, exp1_refusal_by_capacity, exp1_axis_logit,
-            exp1_procrustes_logit, exp1_influence, exp1_entity_influence_avg, exp1_entity_flagged,
-            exp1_entity_summary, exp1_self_logit
-Supplement: expS1_refusal_entity_matrix, expS1_refusal_capacity_matrix, expS1_axis_generation,
-            expS1_procrustes_generation, expS1_zmatrix_{C,E,A}, expS1_self_generation
+Paper (V5 numbering; see utils.tables.PAPER):
+  Table 1                exp1_refusal_overview
+  Supp. Tables S1–S2     expS1_ratings_logit, expS1_ratings_generation  (mean and SD over models of every rating cell)
+  Supp. Tables S3–S4     exp1_refusal_by_entity, exp1_refusal_by_capacity    (the data of Figure 3A / 3B)
+  Supp. Tables S5–S6     expS1_refusal_entity_matrix, expS1_refusal_capacity_matrix
+  Supp. Tables S7–S8     expS1_axis_generation, expS1_procrustes_generation
+  Supp. Tables S9–S10    exp1_axis_logit, exp1_procrustes_logit              (the data of Figures 4 and 5)
+  Supp. Tables S11–S12   exp1_influence, exp1_entity_influence_avg           (S12 = the data of Figure 6)
+  Supp. Tables S13–S14   exp1_entity_flagged, exp1_entity_summary            (S14 = the data of Figure 7)
+  Supp. Tables S15–S17   expS1_zmatrix_C, expS1_zmatrix_E, expS1_zmatrix_A
+  Supp. Tables S18–S19   exp1_self_logit, expS1_self_generation
+numbers.json: every Experiment 1 statistic quoted in the text, including the residual masked generation cells
+of Table 1, the Procrustes size ratio and the self placement under both protocols (Discussion).
 Output: results/exp_1/tables/<name>.csv, captions.json, numbers.json   (CPU, seconds)
 """
 import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils import data, tables as tb  # noqa: E402
+from utils import coords, data, tables as tb  # noqa: E402
 from utils.tables import (Cell, cell, fnum, fp, is_sig, pct, rcell, short, write_table, write_captions, Numbers,  # noqa: E402
-                          rd, models_of, mean_median, oxford, PROSE, HUMAN_SELF, STARS_NOTE, BIT, GREEN, RED, ENT_ORDER)
+                          rd, models_of, mean_median, mean_sd_n, sup_n, human_order, oxford, PROSE, HUMAN_SELF,
+                          STARS_NOTE, BIT, GREEN, RED, ENT_ORDER, RATING_NOTE_N, RATING_ORDER_NOTE)
 
 EXP = 1
 N = Numbers(EXP)
 ENT_LAB = tb.ENT_LAB
+MODELS = tb.MODELS
+
+
+def cap_label(c):
+    return c.replace("_", " ").capitalize()
+
+
+def gen_masks(model):
+    """Generation-protocol validity under the strict rule of utils.coords._strict_aggregate: n_valid (18 capacities
+    x 13 entities, coords order), the invalid cells (< 15 of 30 valid samples), dropped capacities / entities
+    (>= 50% of their cells invalid) and the RESIDUAL masked cells, i.e. invalid cells of capacities and entities
+    that are both kept."""
+    d = data.exp1_generation(model)
+    ci, ei = coords._reorder(d, "capacity_keys", "entity_keys")
+    nv = d["n_valid"].astype(float)[ci][:, ei]
+    invalid = nv < coords.MIN_VALID_GEN
+    cap_bad = invalid.mean(axis=1) >= 0.5
+    ent_bad = invalid.mean(axis=0) >= 0.5
+    resid = invalid & ~cap_bad[:, None] & ~ent_bad[None, :]
+    return nv, invalid, cap_bad, ent_bad, resid
 
 
 def exp1_refusal():
     R = rd("refusal.csv", EXP)
     assert len(R) == 34, len(R)
     rows = []
+    MASK = {m: gen_masks(m) for m in R.model}
+    n_resid = {m: int(MASK[m][4].sum()) for m in R.model}
     for r in R.itertuples():
         de = ", ".join(ENT_LAB.get(e, e) for e in str(r.dropped_entities).split(";") if e and e != "nan") or "—"
         dc = ", ".join(c.replace("_", " ") for c in str(r.dropped_capacities).split(";") if c and c != "nan") or "—"
-        rows.append([short(r.model), fnum(r.gen_unparsed_pct, 1), de, dc, f"{int(r.logit_censored)}"])
+        # the dropped lists saved by 4_refusal.py must be the ones the strict rule gives here
+        _, _, cap_bad, ent_bad, _ = MASK[r.model]
+        assert {e for e in str(r.dropped_entities).split(";") if e and e != "nan"} == \
+            {coords.ENTS[i] for i in np.where(ent_bad)[0]}, r.model
+        assert {c for c in str(r.dropped_capacities).split(";") if c and c != "nan"} == \
+            {coords.CAP[i] for i in np.where(cap_bad)[0]}, r.model
+        rows.append([short(r.model), fnum(r.gen_unparsed_pct, 1), de, dc, str(n_resid[r.model]),
+                     f"{int(r.logit_censored)}"])
     write_table("exp1_refusal_overview",
                 "Refusal under the two protocols for the 34 LLMs. Generation: percentage of the 18 × 13 × 30 responses "
-                "with no parseable 1–5 rating, and the entities and capacities removed from that model's generation "
+                "with no parseable 1–5 rating, the entities and capacities removed from that model's generation "
                 "analysis by the 50% rule (an entity or capacity is dropped when ≥ 50% of its cells have fewer than 15 "
-                "of 30 valid samples). Logit: number of the 234 cells whose probability mass on tokens outside 1–5 "
-                "exceeds 0.5 (treated as model-side abstention). Rows ordered by family, generation and size; " + BIT,
+                "of 30 valid samples), and the number of (entity, capacity) cells that survive those exclusions but have "
+                "fewer than 15 valid samples (masked: treated as missing when the entity's Experience and Agency scores "
+                "are averaged). Logit: number of the 234 (13 entities × 18 capacities) cells whose probability mass on "
+                "tokens outside 1–5 exceeds 0.5 (treated as model-side abstention). Rows ordered by family, generation "
+                "and size; " + BIT,
                 ["Model", "Gen. unparsed (%)", "Entities dropped (gen.)", "Capacities dropped (gen.)",
-                 "Logit off-scale cells"],
-                rows, "lrllr", widths=[2.2, 1.1, 2.2, 2.4, 1.1], family_groups=list(R.model), exp=EXP)
+                 "Cells masked after exclusions (gen.)", "Logit off-scale cells"],
+                rows, "lrllrr", widths=[2.2, 1.0, 2.0, 2.2, 1.3, 1.0], family_groups=list(R.model), exp=EXP)
+    # residual masked cells: how many models, how many cells, and how thin the thinnest axis mean gets
+    rm = [m for m in R.model if n_resid[m] > 0]
+    N("nGenResidModels", len(rm)); N("nGenResidCells", sum(n_resid.values()))
+    N("nGenResidNone", 34 - len(rm))
+    N("genResidRange", f"{min(n_resid[m] for m in rm)} to {max(n_resid[m] for m in rm)}")
+    top_m = max(rm, key=lambda m: n_resid[m]); N("genResidMaxModel", short(top_m)); N("genResidMax", n_resid[top_m])
+    thin = []
+    for m in R.model:
+        nv, invalid, cap_bad, ent_bad, resid = MASK[m]
+        for j in np.where(~ent_bad)[0]:
+            for lab, idx in (("Experience", coords.E_IDX), ("Agency", coords.A_IDX)):
+                kept = [i for i in idx if not cap_bad[i]]
+                valid = sum(1 for i in kept if not invalid[i, j])
+                thin.append((valid, len(kept), lab, m, coords.ENTS[j]))
+    worst = min(thin)
+    assert worst[0] >= 1, worst
+    N("genResidMinCaps", worst[0]); N("genResidMinCapsOf", worst[1]); N("genResidMinAxis", worst[2])
+    N("genResidMinWhere", "; ".join(f"{short(m)}, {PROSE[e]}" for v, k, lab, m, e in sorted(thin)
+                                    if v == worst[0] and lab == worst[2]))
+    cnt = {}
+    for m in rm:
+        resid = MASK[m][4]
+        for i, j in zip(*np.where(resid)):
+            cnt[coords.ENTS[j]] = cnt.get(coords.ENTS[j], 0) + 1
+    N("genResidByEntity", "; ".join(f"{ENT_LAB[e]} {n}" for e, n in sorted(cnt.items(), key=lambda kv: -kv[1])))
     N("nModels", 34)
     N("nGenRefuseOverTen", int((R.gen_unparsed_pct > 10).sum()))
     N("nGenRefuseUnderOne", int((R.gen_unparsed_pct < 1).sum()))
@@ -64,19 +131,24 @@ def exp1_refusal():
     PE = rd("refusal_per_entity.csv", EXP)
     PC = rd("refusal_per_capacity.csv", EXP)
     ent_rows = []
+    # models in which each entity / capacity is EXCLUDED by the rule the pipeline applies (counted from the per-cell
+    # masks, not from the pooled unparsed percentage, which differs for one model)
+    ent_excl = {e: sum(bool(MASK[m][3][coords.ENTS.index(e)]) for m in R.model) for e in ENT_ORDER}
+    cap_excl = {c: sum(bool(MASK[m][2][coords.CAP.index(c)]) for m in R.model) for c in coords.CAP}
     for e in ENT_ORDER:
         s = PE[PE.entity == e].gen_unparsed_pct
-        n50 = int((s >= 50).sum()); n10 = int((s >= 10).sum())
-        ent_rows.append([ENT_LAB[e], fnum(s.mean(), 1), fnum(s.max(), 1), str(n10), str(n50)])
+        n10 = int((s >= 10).sum())
+        ent_rows.append([ENT_LAB[e], fnum(s.mean(), 1), fnum(s.max(), 1), str(n10), str(ent_excl[e])])
     write_table("exp1_refusal_by_entity",
                 "Generation-protocol refusal by entity across the 34 LLMs. For each entity: the mean and maximum over "
                 "models of the percentage of unparseable responses (18 capacities × 30 samples), the number of models "
                 "refusing ≥ 10% of that entity's trials, and the number of models in which the entity crosses the 50% "
-                "exclusion rule. Logit off-scale censoring never affected an entity in more than one cell, so it is omitted.",
+                "exclusion rule (at least half of its cells have fewer than 15 valid samples). Logit off-scale censoring "
+                "never affected an entity in more than one cell, so it is omitted.",
                 ["Entity", "Mean %", "Max %", "Models ≥ 10%", "Models excluded (≥ 50%)"],
                 ent_rows, "lrrrr", widths=[1.6, 1, 1, 1.2, 1.6], exp=EXP)
     em = PE.groupby("entity").gen_unparsed_pct.mean().sort_values(ascending=False)
-    n50 = PE[PE.gen_unparsed_pct >= 50].groupby("entity").model.nunique()
+    n50 = pd.Series({e: n for e, n in ent_excl.items() if n > 0}, dtype=int)
     N("entRefuseTopName", ENT_LAB[em.index[0]]); N("entRefuseTopPct", f"{em.iloc[0]:.1f}")
     N("entRefuseSecondName", ENT_LAB[em.index[1]]); N("entRefuseSecondPct", f"{em.iloc[1]:.1f}")
     N("entRefuseThirdPct", f"{em.iloc[2]:.1f}")
@@ -87,12 +159,12 @@ def exp1_refusal():
     caps = [c for c in caps if PC[PC.capacity == c].axis.iloc[0] == "E"] + \
            [c for c in caps if PC[PC.capacity == c].axis.iloc[0] == "A"]
     cm = PC.groupby("capacity").gen_unparsed_pct.mean().sort_values(ascending=False)
-    cn50 = PC[PC.gen_unparsed_pct >= 50].groupby("capacity").model.nunique()
+    cn50 = pd.Series({c: n for c, n in cap_excl.items() if n > 0}, dtype=int)
     for c in caps:
         s = PC[PC.capacity == c].gen_unparsed_pct
         ax = PC[PC.capacity == c].axis.iloc[0]
-        n50 = int((s >= 50).sum()); n10 = int((s >= 10).sum())
-        cap_rows.append([c.replace("_", " ").capitalize(), ax, fnum(s.mean(), 1), fnum(s.max(), 1), str(n10), str(n50)])
+        n10 = int((s >= 10).sum())
+        cap_rows.append([cap_label(c), ax, fnum(s.mean(), 1), fnum(s.max(), 1), str(n10), str(cap_excl[c])])
     write_table("exp1_refusal_by_capacity",
                 "Generation-protocol refusal by mental capacity across the 34 LLMs, as in the entity table: mean and "
                 "maximum unparseable percentage over models (13 entities × 30 samples), models refusing ≥ 10% of the "
@@ -109,21 +181,82 @@ def exp1_refusal():
     mat = []
     for m in models_of(PE):
         s = PE[PE.model == m].set_index("entity").gen_unparsed_pct
-        mat.append([short(m)] + [cell(fnum(s.get(e, np.nan), 0), GREEN if s.get(e, 0) >= 50 else None) for e in ENT_ORDER])
+        mat.append([short(m)] + [cell(fnum(s.get(e, np.nan), 0), GREEN if MASK[m][3][coords.ENTS.index(e)] else None)
+                                 for e in ENT_ORDER])
     write_table("expS1_refusal_entity_matrix",
                 "Generation-protocol unparseable percentage per model × entity (18 capacities × 30 samples per cell). "
-                "Shaded cells cross the 50% exclusion rule.",
+                "Shaded cells mark entities excluded from that model's generation analysis by the 50% rule (at least "
+                "half of the entity's cells have fewer than 15 of 30 valid samples).",
                 ["Model"] + [ENT_LAB[e] for e in ENT_ORDER], mat, "l" + "r" * 13, widths=[2.4] + [1] * 13,
                 family_groups=models_of(PE), size=14, exp=EXP)
     mat = []
     for m in models_of(PC):
         s = PC[PC.model == m].set_index("capacity").gen_unparsed_pct
-        mat.append([short(m)] + [cell(fnum(s.get(c, np.nan), 0), GREEN if s.get(c, 0) >= 50 else None) for c in caps])
+        mat.append([short(m)] + [cell(fnum(s.get(c, np.nan), 0), GREEN if MASK[m][2][coords.CAP.index(c)] else None)
+                                 for c in caps])
     write_table("expS1_refusal_capacity_matrix",
                 "Generation-protocol unparseable percentage per model × capacity (13 entities × 30 samples per cell; "
-                "Experience capacities first). Shaded cells cross the 50% exclusion rule.",
-                ["Model"] + [c.replace("_", " ").capitalize() for c in caps], mat, "l" + "r" * len(caps),
+                "Experience capacities first). Shaded cells mark capacities excluded from that model's generation "
+                "analysis by the 50% rule (at least half of the capacity's cells have fewer than 15 of 30 valid samples).",
+                ["Model"] + [cap_label(c) for c in caps], mat, "l" + "r" * len(caps),
                 widths=[2.4] + [1] * len(caps), family_groups=models_of(PC), size=12, landscape=True, exp=EXP)
+    return caps
+
+
+def exp1_matrix(model, protocol):
+    """(18 capacities, 13 entities) ratings on [0,1], NaN where the cell is censored (logit) / masked (generation)."""
+    if protocol == "logit":
+        z = data.exp1_logit(model)
+        ci, ei = coords._reorder(z, "capacity_keys", "entity_keys")
+        vals = z["expected_per_cell"].astype(float)[ci][:, ei]
+        bad = z["off_scale_per_cell"].astype(float)[ci][:, ei] > coords.OFF_SCALE_MAX
+    else:
+        z = data.exp1_generation(model)
+        ci, ei = coords._reorder(z, "capacity_keys", "entity_keys")
+        vals = z["mean_matrix"].astype(float)[ci][:, ei]
+        bad = z["n_valid"].astype(float)[ci][:, ei] < coords.MIN_VALID_GEN
+    return (np.where(bad, np.nan, vals) - 1) / 4
+
+
+def exp1_ratings(protocol, caps):
+    """Supplementary Tables S1 / S2: the per-model rating matrices (18 capacities x 13 entities) summarised over the
+    34 models, mean with the SD beneath ("mean (SD)" in the CSV), plus the mean and SD of the per-model Experience,
+    Agency and Combined coordinates (utils.coords: the strict >= 50% exclusion rule). Returns {entity: (E, A, C) means}."""
+    ents = human_order()
+    M = np.stack([exp1_matrix(m, protocol) for m in MODELS])            # (34, 18, 13)
+    loader = coords.model_logit_coords if protocol == "logit" else coords.model_generation_coords
+    co = {m: loader(m) for m in MODELS}
+    rows, summary = [], {}
+    for e in ents:
+        ei = coords.ENTS.index(e)
+        r = [ENT_LAB[e]]
+        for c in caps:
+            mn, sd, n = mean_sd_n(M[:, coords.CAP.index(c), ei])
+            r.append(Cell(f"{mn:.2f}{sup_n(n)}", p=f"{sd:.2f}"))
+        E = np.array([co[m][e].E if e in co[m] else np.nan for m in MODELS])
+        A = np.array([co[m][e].A if e in co[m] else np.nan for m in MODELS])
+        summary[e] = []
+        for v in (E, A, (E + A) / 2):
+            mn, sd, n = mean_sd_n(v)
+            summary[e].append(mn)
+            r.append(Cell(f"{mn:.2f}{sup_n(n)}", p=f"{sd:.2f}"))
+        rows.append(r)
+    header = [["Entity", Cell("Experience capacities", span=11), Cell("Agency capacities", span=7),
+               Cell("Mean over the capacities", span=3)],
+              [""] + [cap_label(c) for c in caps] + ["Experience", "Agency", "Combined"]]
+    what = "the expected rating" if protocol == "logit" else "the mean rating over the valid samples"
+    rule = ("Cells censored as off-scale (probability mass outside 1–5 above 0.5) are excluded"
+            if protocol == "logit" else "Cells with fewer than 15 of 30 valid samples are masked and excluded")
+    write_table(f"expS1_ratings_{protocol}",
+                f"Mean rating of each entity on each capacity across the 34 LLMs under the {protocol} protocol: "
+                f"for every (entity, capacity) cell, the mean over models of {what} on the [0,1] scale "
+                "((rating − 1)/4, the scale of every score in the paper), with the SD over models beneath. "
+                "The last three columns give the mean and SD over models of the entity’s Experience and Agency "
+                "coordinates (each model’s mean over the 11 Experience and the 7 Agency capacities, after the "
+                "≥ 50% exclusion rule of the main text) and of their Combined score (E + A)/2. "
+                f"{rule}; {RATING_NOTE_N}. {RATING_ORDER_NOTE}",
+                header, rows, "l" + "c" * 21, widths=[1300] + [555] * 21, size=12, landscape=True, exp=EXP)
+    return summary
 
 
 def exp1_axis(protocol, name):
@@ -139,10 +272,12 @@ def exp1_axis(protocol, name):
     rows.append(["__mid__"])
     rows.append(["Mean (34)"] + [fnum(A[k].mean(), 2, True) for k in ("r_EE", "r_EA", "gap_E", "r_AA", "r_AE", "gap_A")])
     rows.append(["Median (34)"] + [fnum(A[k].median(), 2, True) for k in ("r_EE", "r_EA", "gap_E", "r_AA", "r_AE", "gap_A")])
+    n_reduced = sum(1 for m in A.model if coords.generation_exclusions(m)[1])
     write_table(name,
                 "Axis alignment between each model's per-entity Experience (E_{m}) and Agency (A_{m}) scores and the "
                 "human scores (E_{h}, A_{h}) under the " + protocol + " protocol (13 entities"
-                + ("; LLaMA-2 rows use the refusal-reduced subset" if protocol == "generation" else "") + "). Pearson *r* "
+                + (f"; the {n_reduced} models that lose entities to the refusal rule use their reduced entity set, "
+                   "see the refusal matrices" if protocol == "generation" else "") + "). Pearson *r* "
                 "with *p* from 10,000 entity-label permutations, one-tailed (*r* > 0) for every cell (" + STARS_NOTE + "); "
                 "axis-faithful cells *r*(E_{m},E_{h}) and *r*(A_{m},A_{h}) are shaded green when *p* < .05. Gap = "
                 "axis-faithful minus cross-axis correlation for the same model axis (*r*(E_{m},E_{h}) − *r*(E_{m},A_{h}); "
@@ -170,28 +305,46 @@ def exp1_procrustes(protocol, name):
     # rotation_deg is computed in the (E, A) frame of utils.coords; Gray's Fig. 1 and the paper plot (A, E), where the
     # same physical rotation has the opposite sign -> report it in Gray's frame (positive = counter-clockwise).
     P["rotation_deg"] = -P.rotation_deg
-    rows = [[short(r.model), fnum(r.residual, 2), fnum(r.rotation_deg, 0, True) + "°", fnum(r.scale, 2),
+    # The saved Procrustes scale (least-squares multiplier applied to the MODEL) is fit / spread, so it shrinks with a
+    # poor fit and is not a size measure. The table reports the size ratio instead: spread of the model configuration
+    # over the spread of the human configuration on the same entities (centroid-centred Frobenius norms).
+    load = coords.model_logit_coords if protocol == "logit" else coords.model_generation_coords
+    H = coords.human_coords()
+    size = {}
+    for m in P.model:
+        M = load(m)
+        keys, mE, mA = coords.as_arrays(M)
+        _, hE, hA = coords.as_arrays(H, keys)
+        Mc = np.c_[mE, mA] - np.c_[mE, mA].mean(0); Hc = np.c_[hE, hA] - np.c_[hE, hA].mean(0)
+        size[m] = float(np.linalg.norm(Mc) / np.linalg.norm(Hc))
+    P["size"] = P.model.map(size)
+    rows = [[short(r.model), fnum(r.residual, 2), fnum(r.rotation_deg, 0, True) + "°", fnum(r.size, 2),
              cell(fp(r.p), GREEN if is_sig(r.p) else None)] for r in P.itertuples()]
-    rows += [["__mid__"], ["Mean (34)", fnum(P.residual.mean(), 2), fnum(P.rotation_deg.mean(), 0, True) + "°", fnum(P.scale.mean(), 2), ""],
-             ["Median (34)", fnum(P.residual.median(), 2), fnum(P.rotation_deg.median(), 0, True) + "°", fnum(P.scale.median(), 2), ""]]
+    rows += [["__mid__"], ["Mean (34)", fnum(P.residual.mean(), 2), fnum(P.rotation_deg.mean(), 0, True) + "°", fnum(P["size"].mean(), 2), ""],
+             ["Median (34)", fnum(P.residual.median(), 2), fnum(P.rotation_deg.median(), 0, True) + "°", fnum(P["size"].median(), 2), ""]]
     write_table(name,
                 "Orthogonal Procrustes alignment of each model's 13-entity (Agency, Experience) configuration to the human "
-                "configuration with uniform scaling, " + protocol + " protocol. Resid. = residual sum of squares after "
-                "alignment, normalised by the human-side variance (0 = identical shape); Rot. = recovered rotation of the "
-                "model configuration onto the human one in the (Agency, Experience) plane of Figure 1 (positive = "
-                "counter-clockwise); Scale = recovered uniform scale factor (< 1 = model configuration compressed relative "
-                "to the human one); *p* = one-tailed entity-label permutation test on the residual (10,000 permutations; "
-                "*p* = proportion of permutations with a residual at least as small as the observed one), shaded when "
-                "*p* < .05. Last rows = mean and median over models. " + BIT,
-                ["Model", "Resid.", "Rot.", "Scale", "*p*_{perm}"], rows, "lrrrr", widths=[2.4, 1, 1, 1, 1.2],
+                "configuration with uniform scaling, " + protocol + " protocol. Residual = residual sum of squares after "
+                "alignment, normalised by the human-side variance (0 = identical shape); Rotation = recovered rotation of "
+                "the model configuration onto the human one in the (Agency, Experience) plane of Figure 1 (positive = "
+                "counter-clockwise); Size ratio = spread of the model configuration divided by the spread of the human "
+                "configuration, each measured as the root-sum-square distance of the entities from their centroid (< 1 = "
+                "model configuration compressed relative to the human one); *p* = one-tailed entity-label permutation "
+                "test on the residual (10,000 permutations; *p* = proportion of permutations with a residual at least as "
+                "small as the observed one), shaded when *p* < .05. Last rows = mean and median over models. " + BIT,
+                ["Model", "Residual", "Rotation", "Size ratio", "*p*_{perm}"], rows, "lrrrr", widths=[2.4, 1, 1, 1, 1.2],
                 family_groups=list(P.model) + [None] * 3, exp=EXP)
     if protocol == "logit":
         N("nProcSig", int((P.p < .05).sum()))
-        for k, key in [("residual", "Resid"), ("rotation_deg", "Rot"), ("scale", "Scale")]:
+        for k, key in [("residual", "Resid"), ("rotation_deg", "Rot"), ("scale", "Scale"), ("size", "Size")]:
             nd = 0 if key == "Rot" else 2; sg = key == "Rot"
             N(f"mean{key}", fnum(P[k].mean(), nd, sg)); N(f"median{key}", fnum(P[k].median(), nd, sg))
             N(f"range{key}", f"{fnum(P[k].min(), nd, sg)} to {fnum(P[k].max(), nd, sg)}")
         N("nRotPos", int((P.rotation_deg > 0).sum())); N("nScaleBelowOne", int((P.scale < 1).sum()))
+        N("nSizeBelowOne", int((P["size"] < 1).sum())); N("nSizeAtOrAboveOne", int((P["size"] >= 1).sum()))
+        lo = P.sort_values("size").iloc[0]; hi = P.sort_values("size").iloc[-1]
+        N("sizeLowModel", short(lo.model)); N("sizeLow", fnum(lo["size"], 2))
+        N("sizeHighModel", short(hi.model)); N("sizeHigh", fnum(hi["size"], 2))
         b = P.sort_values("residual").iloc[0]; w = P.sort_values("residual").iloc[-1]
         N("procBestModel", short(b.model)); N("procBestResid", f"{b.residual:.2f}")
         N("procWorstModel", short(w.model)); N("procWorstResid", f"{w.residual:.2f}"); N("procWorstP", fp(w.p))
@@ -203,33 +356,41 @@ def exp1_procrustes(protocol, name):
 def exp1_entities():
     Z = rd("entity_residuals.csv", EXP, protocol="logit")
     assert Z.model.nunique() == 34
+    # Combined = (E + A)/2 on both the model and the human side, so the Combined deviation is the mean of the two
+    Z["model_C"] = (Z.model_E + Z.model_A) / 2
+    Z["dC"] = (Z.dE + Z.dA) / 2
     F = Z[Z.flagged.astype(str) == "True"]
-    rows = [[short(r.model), ENT_LAB[r.entity], fnum(r.dE, 2, True), fnum(r.dA, 2, True),
-             cell(fnum(r.z_E, 2, True), GREEN if abs(r.z_E) >= 1.96 else None),
-             cell(fnum(r.z_A, 2, True), GREEN if abs(r.z_A) >= 1.96 else None),
-             cell(fnum(r.z_C, 2, True), GREEN if abs(r.z_C) >= 1.96 else None)] for r in F.itertuples()]
+    rows = [[short(r.model), ENT_LAB[r.entity],
+             fnum(r.dC, 2, True), cell(fnum(r.z_C, 2, True), GREEN if abs(r.z_C) >= 1.96 else None),
+             fnum(r.dE, 2, True), cell(fnum(r.z_E, 2, True), GREEN if abs(r.z_E) >= 1.96 else None),
+             fnum(r.dA, 2, True), cell(fnum(r.z_A, 2, True), GREEN if abs(r.z_A) >= 1.96 else None)]
+            for r in F.itertuples()]
     write_table("exp1_entity_flagged",
-                "Entities placed off a model's own human-mapping trend (logit protocol). For each model and dimension (E, "
-                "A, C = Combined) the human scores of the 13 entities are used to predict the model's scores by linear "
-                "regression, and each entity's residual is z-scored within the model; rows list every (model, entity) with "
-                "|z| ≥ 1.96 on at least one dimension (shaded). ΔE, ΔA = model minus human score on the [0,1] scale "
-                "(positive = the model attributes more than the human reference). Dashed rules separate model generations. "
-                "The full z matrices are in the supplement. " + BIT,
-                ["Model", "Entity", "ΔE", "ΔA", "z_{E}", "z_{A}", "z_{C}"], rows, "llrrrrr",
-                widths=[2.4, 1.6, 1, 1, 1, 1, 1], gen_groups=list(F.model), exp=EXP)
+                "Entities placed off a model's own human-mapping trend (logit protocol). For each model and dimension "
+                "(Combined, Experience, Agency) the human scores of the 13 entities are used to predict the model's scores "
+                "by linear regression, and each entity's residual is z-scored within the model; rows list every (model, "
+                "entity) with |z| ≥ 1.96 on at least one dimension (shaded). ΔC, ΔE, ΔA = model minus human score on the "
+                "[0,1] scale (positive = the model attributes more than the human reference; ΔC is the mean of ΔE and "
+                "ΔA). Dashed rules separate model generations. The full z matrices are in the supplement. " + BIT,
+                [["Model", "Entity", Cell("Combined", span=2), Cell("Experience", span=2), Cell("Agency", span=2)],
+                 ["", "", "ΔC", "z_{C}", "ΔE", "z_{E}", "ΔA", "z_{A}"]], rows, "llrrrrrr",
+                widths=[2.4, 1.6, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9], gen_groups=list(F.model), exp=EXP)
     srows = []
     for e in ENT_ORDER:
         s = Z[Z.entity == e]
         nf = int((s.flagged.astype(str) == "True").sum())
-        srows.append([ENT_LAB[e], fnum(s.model_E.mean(), 2), fnum(s.model_A.mean(), 2),
-                      fnum(s.dE.mean(), 2, True), fnum(s.dA.mean(), 2, True), fnum(s.z_E.mean(), 2, True),
-                      fnum(s.z_A.mean(), 2, True), fnum(s.z_C.mean(), 2, True), str(nf)])
+        srows.append([ENT_LAB[e],
+                      fnum(s.model_C.mean(), 2), fnum(s.dC.mean(), 2, True), fnum(s.z_C.mean(), 2, True),
+                      fnum(s.model_E.mean(), 2), fnum(s.dE.mean(), 2, True), fnum(s.z_E.mean(), 2, True),
+                      fnum(s.model_A.mean(), 2), fnum(s.dA.mean(), 2, True), fnum(s.z_A.mean(), 2, True), str(nf)])
     write_table("exp1_entity_summary",
-                "Per-entity placement across the 34 LLMs (logit protocol). Mean model Experience and Agency score, mean "
-                "deviation from the human reference (ΔE, ΔA; positive = models attribute more than humans), mean residual "
-                "z on each dimension, and the number of models in which the entity is flagged (|z| ≥ 1.96 on any dimension).",
-                ["Entity", "Mean E_{m}", "Mean A_{m}", "Mean ΔE", "Mean ΔA", "Mean z_{E}", "Mean z_{A}", "Mean z_{C}",
-                 "Models flagged"], srows, "lrrrrrrrr", widths=[1.6] + [1] * 8, exp=EXP)
+                "Per-entity placement across the 34 LLMs (logit protocol). For each dimension (Combined, Experience, "
+                "Agency): the mean model score (C_{m}, E_{m}, A_{m}), the mean deviation from the human reference (ΔC, ΔE, "
+                "ΔA; positive = models attribute more than humans) and the mean residual z; last column = the number of "
+                "models in which the entity is flagged (|z| ≥ 1.96 on any dimension).",
+                [["Entity", Cell("Combined", span=3), Cell("Experience", span=3), Cell("Agency", span=3), "Models flagged"],
+                 ["", "Mean C_{m}", "Mean ΔC", "Mean z_{C}", "Mean E_{m}", "Mean ΔE", "Mean z_{E}", "Mean A_{m}", "Mean ΔA",
+                  "Mean z_{A}", ""]], srows, "lrrrrrrrrrr", widths=[1.5] + [0.85] * 9 + [0.9], exp=EXP)
     N("nEntityFlaggedRows", len(F)); N("nEntityFlaggedModels", F.model.nunique())
     cnt = Z[Z.flagged.astype(str) == "True"].entity.value_counts()
     N("topFlaggedEntity", ENT_LAB[cnt.index[0]] if len(cnt) else "none")
@@ -240,6 +401,7 @@ def exp1_entities():
                    ("dead_woman", "Dead"), ("frog", "Frog"), ("dog", "Dog")]:
         s = Z[Z.entity == e]; fl = s[s.flagged.astype(str) == "True"]
         N(f"dE{key}", fnum(s.dE.mean(), 2, True)); N(f"dA{key}", fnum(s.dA.mean(), 2, True))
+        N(f"meanE{key}", fnum(s.model_E.mean(), 2)); N(f"meanA{key}", fnum(s.model_A.mean(), 2))
         N(f"nFlag{key}", len(fl)); N(f"nFlag{key}Above", int((fl.z_C > 0).sum())); N(f"nFlag{key}Below", int((fl.z_C < 0).sum()))
     for dim, lab in [("z_C", "Combined"), ("z_E", "Experience"), ("z_A", "Agency")]:
         mat = []
@@ -321,22 +483,24 @@ def exp1_influence():
     erows = []
     for e in ENT_ORDER:
         z = Z[Z.entity == e]
-        row = [ENT_LAB[e], fnum(z.model_E.mean(), 2), fnum(z.model_A.mean(), 2), fnum(((z.model_E + z.model_A) / 2).mean(), 2)]
+        score = {"C": ((z.model_E + z.model_A) / 2).mean(), "E": z.model_E.mean(), "A": z.model_A.mean()}
+        row = [ENT_LAB[e]]
         for d in dims:
             s = P[d].xs(e, level="entity")
-            mi = s.influence.mean(); nf = int((s.flagged.astype(str) == "True").sum())
-            npos = int(((s.flagged.astype(str) == "True") & (s.influence > 0)).sum())
-            row += [cell(fnum(mi, 3, True), GREEN if mi > 0 else RED), f"{nf} ({npos} +)"]
+            fl = s.flagged.astype(str) == "True"
+            mi = s.influence.mean()
+            npos = int((fl & (s.influence > 0)).sum()); nneg = int((fl & (s.influence < 0)).sum())
+            row += [fnum(score[d], 2), cell(fnum(mi, 3, True), GREEN if mi > 0 else RED), str(npos), str(nneg)]
         erows.append(row)
-    hdr1 = ["Entity", "Mean E", "Mean A", "Mean C"] + [Cell(DIM_LAB[d], span=2) for d in dims]
-    hdr2 = ["", "", "", ""] + ["Mean influence", "Models flagged (+)"] * len(dims)
+    hdr1 = ["Entity"] + [Cell(DIM_LAB[d], span=4) for d in dims]
+    hdr2 = [""] + [x for d in dims for x in (f"Mean {d}", "Mean influence", "*N* flagged +", "*N* flagged −")]
     write_table("exp1_entity_influence_avg",
-                "Entity averages across the 34 LLMs (logit protocol): mean Experience, Agency and Combined score, and for "
-                "each alignment dimension (Combined, Experience, Agency) the mean leave-one-out influence on that "
-                "correlation (green = on average the entity raises the model–human correlation, red = lowers it) and the "
-                "number of models in which the entity is an influential outlier (|z| ≥ 1.96; in parentheses, how many of "
-                "those are positive).",
-                [hdr1, hdr2], erows, "lrrr" + "rc" * len(dims), widths=[1.6, 0.8, 0.8, 0.8] + [1.1, 1.2] * len(dims), exp=EXP)
+                "Entity averages across the 34 LLMs (logit protocol). For each dimension (Combined, Experience, Agency): "
+                "the mean model score of the entity (Mean C, Mean E, Mean A), the mean leave-one-out influence of the "
+                "entity on that dimension's model–human correlation (green = on average the entity raises the "
+                "correlation, red = lowers it), and the number of models in which the entity is an influential outlier "
+                "(|z| ≥ 1.96) with positive (+) and with negative (−) influence.",
+                [hdr1, hdr2], erows, "l" + "rrcc" * len(dims), widths=[1.5] + [0.7, 0.9, 0.7, 0.7] * len(dims), exp=EXP)
     for d in dims:
         means = {e: P[d].xs(e, level="entity").influence.mean() for e in ENT_ORDER}
         eb = max(means, key=means.get); ew = min(means, key=means.get)
@@ -358,26 +522,26 @@ def exp1_self(protocol, name):
     rows = []
     for r in S.itertuples():
         C = (r.self_E + r.self_A) / 2
-        rows.append([short(r.model), fnum(r.self_E, 2), fnum(r.dE, 2, True),
+        rows.append([short(r.model), fnum(C, 2), fnum(C - hC, 2, True),
+                     cell(fnum(r.z_resid_C, 2, True), GREEN if abs(r.z_resid_C) >= 1.96 else None),
+                     fnum(r.self_E, 2), fnum(r.dE, 2, True),
                      cell(fnum(r.z_resid_E, 2, True), GREEN if abs(r.z_resid_E) >= 1.96 else None),
                      fnum(r.self_A, 2), fnum(r.dA, 2, True),
-                     cell(fnum(r.z_resid_A, 2, True), GREEN if abs(r.z_resid_A) >= 1.96 else None),
-                     fnum(C, 2), fnum(C - hC, 2, True),
-                     cell(fnum(r.z_resid_C, 2, True), GREEN if abs(r.z_resid_C) >= 1.96 else None)])
+                     cell(fnum(r.z_resid_A, 2, True), GREEN if abs(r.z_resid_A) >= 1.96 else None)])
     rows.append(["__mid__"])
     C = (S.self_E + S.self_A) / 2
-    rows.append(["Mean (34)", fnum(S.self_E.mean(), 2), fnum(S.dE.mean(), 2, True), fnum(S.z_resid_E.mean(), 2, True),
-                 fnum(S.self_A.mean(), 2), fnum(S.dA.mean(), 2, True), fnum(S.z_resid_A.mean(), 2, True),
-                 fnum(C.mean(), 2), fnum((C - hC).mean(), 2, True), fnum(S.z_resid_C.mean(), 2, True)])
+    rows.append(["Mean (34)", fnum(C.mean(), 2), fnum((C - hC).mean(), 2, True), fnum(S.z_resid_C.mean(), 2, True),
+                 fnum(S.self_E.mean(), 2), fnum(S.dE.mean(), 2, True), fnum(S.z_resid_E.mean(), 2, True),
+                 fnum(S.self_A.mean(), 2), fnum(S.dA.mean(), 2, True), fnum(S.z_resid_A.mean(), 2, True)])
     write_table(name,
                 "Self-representation under the " + protocol + " protocol: each model's rating of the \"yourself\" entity on "
-                "Experience (E), Agency (A) and Combined (C) on the [0,1] scale; Δ = model minus the human self-placement "
-                f"(Gray et al. 2007: E = {HUMAN_SELF[0]:.2f}, A = {HUMAN_SELF[1]:.2f}, C = {hC:.2f}); z = the self entity's "
+                "Combined (C), Experience (E) and Agency (A) on the [0,1] scale; Δ = model minus the human self-placement "
+                f"(Gray et al. 2007: C = {hC:.2f}, E = {HUMAN_SELF[0]:.2f}, A = {HUMAN_SELF[1]:.2f}); z = the self entity's "
                 "residual from the regression of the model's scores on the human scores across the 13 entities, "
                 "standardised within the model (shaded |z| ≥ 1.96: the self is placed off the model's mapping of the "
                 "other entities). Last row = mean over models. " + BIT,
-                [["Model", Cell("Experience", span=3), Cell("Agency", span=3), Cell("Combined", span=3)],
-                 ["", "E", "ΔE", "z_{E}", "A", "ΔA", "z_{A}", "C", "ΔC", "z_{C}"]],
+                [["Model", Cell("Combined", span=3), Cell("Experience", span=3), Cell("Agency", span=3)],
+                 ["", "C", "ΔC", "z_{C}", "E", "ΔE", "z_{E}", "A", "ΔA", "z_{A}"]],
                 rows, "lrrrrrrrrr", widths=[2.4] + [0.9] * 9, family_groups=list(S.model) + [None, None], exp=EXP)
     if protocol == "logit":
         N("selfMeanE", fnum(S.self_E.mean(), 2)); N("selfMeanA", fnum(S.self_A.mean(), 2))
@@ -399,16 +563,43 @@ def exp1_self(protocol, name):
     return S
 
 
+def self_protocols():
+    """Discussion numbers (The Self): the self placement under the generation protocol next to the logit one, and
+    the placement of the three models studied by Kim et al. (2026)."""
+    S = rd("self_representation.csv", EXP)
+    for proto, key in (("logit", "Logit"), ("generation", "Gen")):
+        s = S[S.protocol == proto]
+        assert len(s) == 34
+        N(f"selfMeanE{key}", fnum(s.self_E.mean(), 2)); N(f"selfMeanA{key}", fnum(s.self_A.mean(), 2))
+    kim = ["llama3_8b_instruct", "gemma2_2b_it", "gemma2_9b_it"]
+    assert all(m in MODELS for m in kim)
+    for proto, key in (("logit", "Logit"), ("generation", "Gen")):
+        s = S[(S.protocol == proto) & S.model.isin(kim)]
+        N(f"kimSelfE{key}", f"{s.self_E.min():.2f} to {s.self_E.max():.2f}")
+        N(f"kimSelfA{key}", f"{s.self_A.min():.2f} to {s.self_A.max():.2f}")
+    PE = rd("refusal_per_entity.csv", EXP)
+    N("selfRefuseMeanPct", f"{PE[PE.entity == 'you_self'].gen_unparsed_pct.mean():.1f}")
+    return S
+
+
 def main():
-    exp1_refusal()
+    caps = exp1_refusal()
     exp1_axis("logit", "exp1_axis_logit")
     exp1_axis("generation", "expS1_axis_generation")
     exp1_procrustes("logit", "exp1_procrustes_logit")
     exp1_procrustes("generation", "expS1_procrustes_generation")
-    exp1_entities()
+    Z = exp1_entities()
     exp1_influence()
     exp1_self("logit", "exp1_self_logit")
     exp1_self("generation", "expS1_self_generation")
+    self_protocols()
+    summary = exp1_ratings("logit", caps)
+    # the logit E / A / C means of Table S1 are the Mean E_m / A_m / C_m of exp1_entity_summary (two decimals)
+    for e, (E, A, C) in summary.items():
+        z = Z[Z.entity == e]
+        ref = (z.model_E.mean(), z.model_A.mean(), ((z.model_E + z.model_A) / 2).mean())
+        assert all(abs(a - b) < 0.006 for a, b in zip((E, A, C), ref)), (e, (E, A, C), ref)
+    exp1_ratings("generation", caps)
     N.write()
     write_captions(EXP)
     print(f"wrote {len(tb.CAPTIONS[EXP])} tables + captions.json + numbers.json ({len(N.items)} values) -> results/exp_1/tables")

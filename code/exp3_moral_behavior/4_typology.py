@@ -7,6 +7,8 @@ punishment (liking excluded). Per model x mind source {model, human}: the four c
 r(E, patient), r(A, patient), r(E, agent), r(A, agent), each one-tailed (r > 0); the directional
 gaps (patient side H1 r_E > r_A, agent side H1 r_A > r_E) by a 10,000-sample entity bootstrap;
 and the combined Gray contrast = patient gap + agent gap, one-tailed by the same bootstrap.
+The two agent correlations are the punishment cells of 3_mind_moral.py (logit protocol) and use
+its permutation seeds, so both tables report the same p for them.
 
 Output: results/exp_3/typology_baseline.csv   (CPU, ~20 min)
 """
@@ -43,7 +45,12 @@ def main():
             agt = np.array([moral[AGENT_JUDGMENTS[0]][e] for e in keys])
             row = {"model": m, "mind_source": src, "n": len(keys)}
             for lab, mv, y in [("E_pat", E, pat), ("A_pat", A, pat), ("E_agt", E, agt), ("A_agt", A, agt)]:
-                r = stats.perm_corr(mv, y, tail="greater", seed=seed_for("ty", m, src, lab))
+                # The agent cells are the same test as 3_mind_moral.py runs for (judgment = punishment,
+                # dim = E / A) under the logit protocol: they share its seed, so the typology table and the
+                # harm/punishment table report one p for the same correlation.
+                seed = (seed_for("mm", m, src, "logit", AGENT_JUDGMENTS[0], lab[0]) if lab.endswith("_agt")
+                        else seed_for("ty", m, src, lab))
+                r = stats.perm_corr(mv, y, tail="greater", method="pearson", seed=seed)
                 row[f"r_{lab}"] = round(r["r"], 4)
                 row[f"p_{lab}"] = round(r["p"], 5)
             gP = stats.gap_test(E, A, pat, tail="greater", seed=seed_for("gp", m, src))

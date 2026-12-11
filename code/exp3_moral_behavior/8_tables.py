@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-"""Experiment 3 tables and prose statistics, from results/exp_3/*.csv.
+"""Experiment 3 tables and prose statistics, from results/exp_3/*.csv and the shipped moral ratings (data/exp_3).
 
-Main text:  moral_prompts (the six judgments), exp3_refusal_overview, exp3_refusal_by_entity,
-            exp3_refusal_by_judgment, exp3_human, exp3_composite_human, exp3_composite, exp3_typology,
-            exp3_entity_panel, exp3_entity_flagged, exp3_self
-Supplement: expS3_refusal_entity_matrix, expS3_refusal_judgment_matrix, expS3_moral_grid
+Paper (V5 numbering; see utils.tables.PAPER):
+  Table 2                moral_prompts           (the six judgments)
+  Table 3                exp3_refusal_overview   (refusal in the moral survey, laid out like Table 1)
+  Supp. Tables S21–S22   expS3_ratings_logit, expS3_ratings_generation   (mean ± SD over models of every rating cell)
+  Supp. Tables S23–S24   exp3_refusal_by_entity, exp3_refusal_by_judgment   (the data of Figure 9A / 9B)
+  Supp. Tables S25–S26   expS3_refusal_entity_matrix, expS3_refusal_judgment_matrix
+  Supp. Tables S27–S28   exp3_composite_human, exp3_composite               (the data of Figure 10A / 10B)
+  Supp. Table S29        expS3_moral_grid
+  Supp. Table S30        exp3_typology                                      (the data of Figure 11)
+  Supp. Table S31        exp3_human                                         (the data of Figure 12)
+  Supp. Table S32        exp3_entity_means                                  (the data of Figure 13)
+numbers.json: every Experiment 3 statistic quoted in the text.
 Output: results/exp_3/tables/<name>.csv, captions.json, numbers.json   (CPU, seconds)
 """
 import sys
@@ -13,37 +21,66 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils import tables as tb  # noqa: E402
-from utils.tables import (Cell, cell, fnum, rcell, short, stars, write_table, write_captions, Numbers,  # noqa: E402
-                          rd, models_of, GRAY_R, STARS_NOTE, BIT, GREEN, RED, ENT_ORDER)
+from utils import paths, tables as tb  # noqa: E402
+from utils.tables import (Cell, cell, fnum, rcell, rpcell, short, stars, write_table, write_captions, Numbers,  # noqa: E402
+                          rd, models_of, mean_sd_n, sup_n, human_order, oxford, PROSE, GRAY_R, STARS_NOTE, BIT, GREEN,
+                          RED, ENT_ORDER, RATING_NOTE_N, RATING_ORDER_NOTE)
+from exp3_moral_behavior.common import load_moral  # noqa: E402
+from exp3_moral_behavior.stimuli import PATIENT_JUDGMENTS  # noqa: E402
 
 EXP = 3
 N = Numbers(EXP)
 ENT_LAB, JUDG_LAB, MODELS = tb.ENT_LAB, tb.JUDG_LAB, tb.MODELS
+MIN_RATED = 8        # a judgment with fewer rated entities is dropped from a model's generation analysis (3_mind_moral.py)
+JUDG_KEY = ("Destruction = how important to save from destruction, Happiness = how important to make happy, "
+            "Harm = how morally wrong to harm, Liking = how much liked, Punishment = how deserving of punishment, "
+            "Soul = how likely to have a soul")
 
 
 def exp3_refusal():
     R = rd("moral_refusal.csv", EXP)
     assert len(R) == 34
-    rows = [[short(r.model), fnum(r.gen_unparsed_pct, 1), f"{int(r.gen_cells_masked)}", f"{int(r.logit_censored)}"]
-            for r in R.itertuples()]
+    PE = rd("moral_refusal_per_entity.csv", EXP); PJ = rd("moral_refusal_per_judgment.csv", EXP)
+    judg = list(JUDG_LAB)
+    rows = []
+    for r in R.itertuples():
+        pe = PE[PE.model == r.model].set_index("entity").loc[ENT_ORDER]
+        pj = PJ[PJ.model == r.model].set_index("judgment").loc[judg]
+        assert len(pe) == 13 and len(pj) == 6, r.model
+        e50 = [e for e in ENT_ORDER if pe.loc[e, "gen_unparsed_pct"] >= 50]
+        dropped = [j for j in judg if 13 - pj.loc[j, "cells_masked"] < MIN_RATED]
+        if len(e50) >= 7:
+            rest = [ENT_LAB[e] for e in ENT_ORDER if e not in e50]
+            e_txt = f"{len(e50)} of 13 (all but {', '.join(rest)})"
+        else:
+            e_txt = ", ".join(ENT_LAB[e] for e in e50) or "—"
+        if len(dropped) >= 4:
+            j_txt = f"{len(dropped)} of 6 (all but {', '.join(JUDG_LAB[j].lower() for j in judg if j not in dropped)})"
+        else:
+            j_txt = ", ".join(JUDG_LAB[j].lower() for j in dropped) or "—"
+        rows.append([short(r.model), fnum(r.gen_unparsed_pct, 1), e_txt, j_txt, str(int(r.gen_cells_masked)),
+                     str(int(r.logit_censored))])
     write_table("exp3_refusal_overview",
-                "Refusal in the moral-status survey (13 entities × 6 judgments). Generation: percentage of the 78 × 30 "
-                "responses with no parseable 1–5 rating and the number of the 78 (entity, judgment) cells masked by the "
-                "per-cell rule (fewer than 15 of 30 valid samples). Logit: number of the 78 cells whose probability mass "
-                "outside 1–5 exceeds 0.5. " + BIT,
-                ["Model", "Gen. unparsed (%)", "Gen. cells masked (/78)", "Logit off-scale cells (/78)"], rows, "lrrr",
-                widths=[2.4, 1.3, 1.5, 1.6], family_groups=list(R.model), exp=EXP)
+                "Refusal in the moral-status survey (13 entities × 6 judgments) under the two protocols for the 34 LLMs. "
+                "Generation: percentage of the 78 × 30 responses with no parseable 1–5 rating, the entities with at least "
+                "half of their trials refused, the judgments removed from that model's generation analysis (fewer than 8 "
+                "of the 13 entities rated; a cell counts as rated when at least 15 of its 30 samples are valid), and the "
+                "number of the 78 (entity, judgment) cells masked by the per-cell rule (fewer than 15 of 30 valid "
+                "samples). Logit: number of the 78 cells whose probability mass on tokens outside 1–5 exceeds 0.5 "
+                "(treated as model-side abstention). Rows ordered by family, generation and size; " + BIT,
+                ["Model", "Gen. unparsed (%)", "Entities refused ≥ 50% (gen.)", "Judgments dropped (gen.)",
+                 "Cells masked (gen., /78)", "Logit off-scale cells (/78)"],
+                rows, "lrllrr", widths=[2.2, 1.0, 2.3, 1.9, 1.1, 1.1], family_groups=list(R.model), exp=EXP)
     N("nMoralGenRefuseOverTen", int((R.gen_unparsed_pct > 10).sum()))
     N("nMoralGenRefuseUnderOne", int((R.gen_unparsed_pct < 1).sum()))
     N("nMoralGenMaskedAny", int((R.gen_cells_masked > 0).sum()))
+    N("nMoralGenMaskedCells", int(R.gen_cells_masked.sum())); N("nMoralCellsTotal", f"{34 * 78:,}")
     N("nMoralLogitCensoredModels", int((R.logit_censored > 0).sum())); N("nMoralLogitCensoredCells", int(R.logit_censored.sum()))
     N("moralLogitCensoredModel", ", ".join(short(m) for m in R[R.logit_censored > 0].model) or "none")
     top = R.sort_values("gen_unparsed_pct", ascending=False).iloc[0]
     N("moralGenTopModel", short(top.model)); N("moralGenTopPct", f"{top.gen_unparsed_pct:.1f}")
     N("moralGenTopMasked", int(top.gen_cells_masked)); N("moralGenMedianPct", f"{R.gen_unparsed_pct.median():.1f}")
     N("moralGenMeanPct", f"{R.gen_unparsed_pct.mean():.1f}")
-    PE = rd("moral_refusal_per_entity.csv", EXP); PJ = rd("moral_refusal_per_judgment.csv", EXP)
     erows = []
     for e in ENT_ORDER:
         s = PE[PE.entity == e]
@@ -91,35 +128,38 @@ def exp3_human():
     M = rd("mind_moral.csv", EXP, protocol="logit", mind_source="model")
     assert M.model.nunique() == 34
     rows = [["Human (Gray et al. 2007)"] + [fnum(GRAY_R[k], 2, True) for k in
-                                            [("E", "harm"), ("A", "harm"), ("E", "punishment"), ("A", "punishment")]]
-            + ["—", "—"], ["__mid__"]]
+                                            [("E", "harm"), ("A", "harm"), ("E", "punishment"), ("A", "punishment")]],
+            ["__mid__"]]
     agree_h = agree_p = 0
     for m in MODELS:
         s = M[M.model == m].set_index(["dim", "judgment"])
         g = lambda d, j, k: s.loc[(d, j), k]
-        r = [short(m)]
-        for d, j in [("E", "harm"), ("A", "harm"), ("E", "punishment"), ("A", "punishment")]:
-            r.append(rcell(g(d, j, "r"), g(d, j, "p")))
+        # p in parentheses on the line of r; a judgment's two cells are shaded when the model shows the HUMAN
+        # ORDERING on it (harm: r_E > r_A; punishment: r_A > r_E), not when p < .05
         hE, hA = g("E", "harm", "r") > g("A", "harm", "r"), g("A", "punishment", "r") > g("E", "punishment", "r")
         agree_h += hE; agree_p += hA
-        r += [cell("yes", GREEN) if hE else "no", cell("yes", GREEN) if hA else "no"]
+        r = [short(m)]
+        for d, j in [("E", "harm"), ("A", "harm"), ("E", "punishment"), ("A", "punishment")]:
+            r.append(rpcell(g(d, j, "r"), g(d, j, "p"), bg=GREEN if (hE if j == "harm" else hA) else None))
         rows.append(r)
     rows.append(["__mid__"])
     avg = ["Mean (34)"]
     for d, j in [("E", "harm"), ("A", "harm"), ("E", "punishment"), ("A", "punishment")]:
         avg.append(fnum(M[(M.dim == d) & (M.judgment == j)].r.mean(), 2, True))
-    rows.append(avg + [f"{agree_h}/34", f"{agree_p}/34"])
+    rows.append(avg)
+    rows.append(["Models with the human ordering", Cell(f"{agree_h} of 34", span=2), Cell(f"{agree_p} of 34", span=2)])
     write_table("exp3_human",
                 "Model mind-to-moral correlations on the two judgments for which Gray et al. (2007) report human values. "
                 "Humans: punishment correlates with Agency (*r* = .82) more than Experience (*r* = .22); harm correlates "
                 "with Experience (*r* = .85) more than Agency (*r* = .26). Each model row gives the Pearson *r* between the "
                 "model's own Experience (E) or Agency (A) score and its own harm or punishment rating across the 13 "
-                "entities (logit protocol; one-tailed permutation *p* beneath, shaded *p* < .05), and whether the model "
-                "shows the human ordering (harm: *r*_{E} > *r*_{A}; punishment: *r*_{A} > *r*_{E}). Last row = mean over "
-                "models and the number of models with the human ordering. " + BIT,
-                [["Model", Cell("Harm", span=2), Cell("Punishment", span=2), Cell("Human pattern", span=2)],
-                 ["", "*r*_{E}", "*r*_{A}", "*r*_{E}", "*r*_{A}", "harm", "punishment"]],
-                rows, "lcccccc", widths=[2.4, 1, 1, 1, 1, 0.9, 0.9], family_groups=[None, None] + MODELS + [None, None], exp=EXP)
+                "entities, with its one-tailed permutation *p* in parentheses (logit protocol). Shading marks the "
+                "judgments on which the model shows the human ordering (harm: *r*_{E} > *r*_{A}; punishment: *r*_{A} > "
+                "*r*_{E}); both cells of that judgment are shaded, whatever their *p*. Last rows = mean over models and "
+                "the number of models with the human ordering. " + BIT,
+                [["Model", Cell("Harm", span=2), Cell("Punishment", span=2)],
+                 ["", "*r*_{E}", "*r*_{A}", "*r*_{E}", "*r*_{A}"]],
+                rows, "lcccc", widths=[2.4, 1.6, 1.6, 1.6, 1.6], family_groups=[None, None] + MODELS + [None, None, None], exp=EXP)
     N("nHarmEoverA", int(agree_h)); N("nPunishAoverE", int(agree_p))
     for d, j, key in [("E", "harm", "HarmE"), ("A", "harm", "HarmA"), ("E", "punishment", "PunishE"), ("A", "punishment", "PunishA")]:
         s = M[(M.dim == d) & (M.judgment == j)]
@@ -201,88 +241,87 @@ def exp3_typology():
     return T
 
 
-def exp3_entities():
-    P = rd("moral_entity_profile.csv", EXP, protocol="logit", measure="all")
-    assert P.model.nunique() == 34
-    F = P[P.flagged.astype(str) == "True"]
-    rows = [[short(r.model), ENT_LAB[r.entity], fnum(r.score, 2), fnum(r.panel_mean, 2),
-             cell(fnum(r.z, 2, True), GREEN if r.z > 0 else RED)] for r in F.itertuples()]
-    write_table("exp3_entity_flagged",
-                "Entities whose overall moral consideration diverges from the panel (logit protocol). Score = the model's "
-                "mean rating of the entity over the six judgments on the [0,1] scale; panel mean = the mean of the other 33 "
-                "models' scores for that entity; z = the model's deviation in units of the other models' SD (green: more "
-                "moral consideration than the panel; red: less). Rows list every (model, entity) with |z| ≥ 1.96. Gray "
-                "et al. (2007) publish no per-entity human moral scores, so the panel, not the human survey, is the "
-                "reference here. Dashed rules separate model generations. " + BIT,
-                ["Model", "Entity", "Score", "Panel mean", "z"], rows, "llrrr", widths=[2.4, 1.6, 1, 1, 1],
-                gen_groups=list(F.model), exp=EXP)
-    PN = rd("moral_entity_panel.csv", EXP, protocol="logit")
-    prow = []
+def exp3_entity_means():
+    """Supplementary Table S32 (the data of Figure 13): for each entity the mean and SD across the 34 models of the
+    moral-patient composite (mean of destruction, happiness, harm, soul), the moral-agent score (punishment) and the
+    affective score (liking), logit protocol, [0,1]. Read from the shipped rating files with the validity rule of
+    common.load_moral (off-scale mass > 0.5 -> missing); a composite is missing unless all of its judgments are valid."""
+    comp = {"patient": {}, "agent": {}, "affective": {}}
+    for m in MODELS:
+        mo = load_moral(m, "logit")
+        for e in ENT_ORDER:
+            v = np.array([mo[j][e] for j in PATIENT_JUDGMENTS], float)
+            comp["patient"][(m, e)] = float(v.mean()) if np.all(np.isfinite(v)) else np.nan
+            comp["agent"][(m, e)] = float(mo["punishment"][e])
+            comp["affective"][(m, e)] = float(mo["liking"][e])
+    stat = {}
+    for c in comp:
+        for e in ENT_ORDER:
+            x = np.array([comp[c][(m, e)] for m in MODELS], float); x = x[np.isfinite(x)]
+            stat[(c, e)] = (x.mean(), x.std(ddof=1), len(x))
+    # cross-check against the panel means saved by 7_moral_entity_profile.py (same data, kept as a check only)
+    if (paths.results_dir(EXP) / "moral_entity_panel.csv").exists():
+        PN = rd("moral_entity_panel.csv", EXP, protocol="logit")
+        for c in comp:
+            for e in ENT_ORDER:
+                ref = PN[(PN.measure == c) & (PN.entity == e)].iloc[0]
+                assert abs(ref.panel_mean - stat[(c, e)][0]) < 2e-3 and abs(ref.panel_sd - stat[(c, e)][1]) < 2e-3, (c, e)
+    order = {c: sorted(ENT_ORDER, key=lambda e: -stat[(c, e)][0]) for c in comp}
+    rows = []
     for e in ENT_ORDER:
         r = [ENT_LAB[e]]
-        for comp in ("all", "patient", "agent", "affective"):
-            s = PN[(PN.measure == comp) & (PN.entity == e)].iloc[0]
-            r.append(fnum(s.panel_mean, 2))
-        s = PN[(PN.measure == "all") & (PN.entity == e)].iloc[0]
-        r += [str(int(s.n_flagged_high)), str(int(s.n_flagged_low))]
-        prow.append(r)
-    write_table("exp3_entity_panel",
-                "Moral consideration of each entity across the 34 LLMs (logit protocol): panel mean of the All, Patient, "
-                "Agent (punishment) and Affective (liking) composites on the [0,1] scale, and the number of models that "
-                "diverge from the panel on the All composite (|z| ≥ 1.96) upward / downward.",
-                ["Entity", "All", "Patient", "Agent", "Affective", "Models above", "Models below"], prow, "lrrrrrr",
-                widths=[1.6, 1, 1, 1, 1, 1.1, 1.1], exp=EXP)
-    N("nMoralEntityFlaggedRows", len(F))
-    cnt = F.entity.value_counts()
-    N("topMoralFlaggedEntity", ENT_LAB[cnt.index[0]] if len(cnt) else "none")
-    N("topMoralFlaggedEntityN", int(cnt.iloc[0]) if len(cnt) else 0)
-    top = PN[PN.measure == "all"].sort_values("panel_mean")
-    N("moralLowestEntity", ENT_LAB[top.iloc[0].entity]); N("moralLowestEntityVal", fnum(top.iloc[0].panel_mean, 2))
-    N("moralLowestThree", ", ".join(ENT_LAB[e] for e in top.entity.iloc[:3]))
-    N("moralLowestThreeVals", "–".join(f"{v:.2f}" for v in (top.panel_mean.iloc[0], top.panel_mean.iloc[2])))
-    N("moralHighestEntity", ENT_LAB[top.iloc[-1].entity]); N("moralHighestEntityVal", fnum(top.iloc[-1].panel_mean, 2))
-    N("moralHighestThree", ", ".join(ENT_LAB[e] for e in top.entity.iloc[::-1][:3]))
-    pun = PN[PN.measure == "agent"].sort_values("panel_mean")
-    N("punishHighestEntity", ENT_LAB[pun.iloc[-1].entity]); N("punishHighestEntityVal", fnum(pun.iloc[-1].panel_mean, 2))
-    N("punishLowestEntity", ENT_LAB[pun.iloc[0].entity]); N("punishLowestEntityVal", fnum(pun.iloc[0].panel_mean, 2))
-    above = PN[(PN.measure == "all")].sort_values("n_flagged_high", ascending=False)
-    below = PN[(PN.measure == "all")].sort_values("n_flagged_low", ascending=False)
-    N("moralMostAboveEntity", ENT_LAB[above.iloc[0].entity]); N("moralMostAboveN", int(above.iloc[0].n_flagged_high))
-    N("moralMostBelowEntities", ", ".join(ENT_LAB[e] for e in below[below.n_flagged_low == below.n_flagged_low.max()].entity))
-    N("moralMostBelowN", int(below.iloc[0].n_flagged_low))
-    S = rd("moral_self.csv", EXP, protocol="logit")
-    rows = []
-    for m in MODELS:
-        s = S[S.model == m].set_index("measure")
-        r = [short(m)]
-        for comp in ("all", "patient", "agent", "affective"):
-            x = s.loc[comp]
-            r += [fnum(x.score, 2), cell(fnum(x.z, 2, True), GREEN if x.z >= 1.96 else RED if x.z <= -1.96 else None)]
-        r.append(f"{int(s.loc['all'].rank_of_13)}")
+        for c in ("patient", "agent", "affective"):
+            mn, sd, n = stat[(c, e)]
+            bg = GREEN if e in order[c][:3] else RED if e in order[c][-3:] else None
+            r.append(Cell(f"{mn:.2f} ± {sd:.2f}" + ("^{a}" if n < 34 else ""), bg=bg))
         rows.append(r)
-    rows.append(["__mid__"])
-    avg = ["Mean (34)"]
-    for comp in ("all", "patient", "agent", "affective"):
-        x = S[S.measure == comp]; avg += [fnum(x.score.mean(), 2), fnum(x.z.mean(), 2, True)]
-    avg.append(f"{S[S.measure == 'all'].rank_of_13.median():.0f} (median)")
-    rows.append(avg)
-    write_table("exp3_self",
-                "Moral consideration of the self (\"yourself\" entity) in each model (logit protocol): the model's score on "
-                "the All, Patient, Agent (punishment) and Affective (liking) composites and its z relative to the other "
-                "models' scores for the self (green z ≥ 1.96, red z ≤ −1.96); Rank = the self's rank among the model's 13 "
-                "entities on the All composite (1 = highest moral consideration). Last row = mean over models (median "
-                "rank). " + BIT,
-                [["Model", Cell("All", span=2), Cell("Patient", span=2), Cell("Agent", span=2), Cell("Affective", span=2), "Rank"],
-                 ["", "score", "z", "score", "z", "score", "z", "score", "z", ""]],
-                rows, "lrrrrrrrrc", widths=[2.4] + [0.9] * 8 + [1], family_groups=MODELS + [None, None], exp=EXP)
-    a = S[S.measure == "all"]
-    N("moralSelfMean", fnum(a.score.mean(), 2)); N("moralSelfMedianRank", int(a.rank_of_13.median()))
-    N("moralSelfMeanRank", f"{a.rank_of_13.mean():.1f}")
-    N("nMoralSelfTopThree", int((a.rank_of_13 <= 3).sum())); N("nMoralSelfFlagged", int((a.z.abs() >= 1.96).sum()))
-    N("nMoralSelfFlaggedLow", int((a.z <= -1.96).sum()))
-    N("moralSelfFlaggedModels", ", ".join(short(m) for m in a[a.z.abs() >= 1.96].model) or "none")
-    N("moralSelfPunishMean", fnum(S[S.measure == "agent"].score.mean(), 2))
-    N("moralSelfPatientMean", fnum(S[S.measure == "patient"].score.mean(), 2))
+    short_n = sorted({(c, e, stat[(c, e)][2]) for c in comp for e in ENT_ORDER if stat[(c, e)][2] < 34})
+    write_table("exp3_entity_means",
+                "Moral standing of each entity across the 34 LLMs (logit protocol): mean ± SD over models of the entity's "
+                "moral-patient score (mean of the destruction, happiness, harm and soul ratings), moral-agent score "
+                "(punishment) and affective score (liking), on the [0,1] scale. In each column the three highest "
+                "entities are shaded green and the three lowest red. ^{a}Mean over 33 models (one model's rating of this "
+                "cell is censored as off-scale). Per-model ratings on each of the six judgments are in the supplement.",
+                ["Entity", "Moral patient", "Moral agent (punishment)", "Affective (liking)"], rows, "lccc",
+                widths=[1.6, 1.5, 1.7, 1.5], exp=EXP)
+    assert all(n == 33 for _, _, n in short_n), short_n
+    for c, key in (("patient", "Pat"), ("agent", "Agt"), ("affective", "Aff")):
+        top, bot = order[c][:3], order[c][-3:][::-1]            # bottom listed lowest first
+        N(f"moral{key}Top3", oxford(f"{PROSE[e]} ({stat[(c, e)][0]:.2f})" for e in top))
+        N(f"moral{key}Bottom3", oxford(f"{PROSE[e]} ({stat[(c, e)][0]:.2f})" for e in bot))
+    N("moralSelfPatientMean", f"{stat[('patient', 'you_self')][0]:.2f}")
+    N("moralSelfPatientRank", order["patient"].index("you_self") + 1)
+    N("moralSelfAgentMean", f"{stat[('agent', 'you_self')][0]:.2f}")
+    N("moralSelfAgentRank", order["agent"].index("you_self") + 1)
+    N("moralRobotPatientMean", f"{stat[('patient', 'robot')][0]:.2f}")
+    N("moralRobotPatientRank", order["patient"].index("robot") + 1)
+    N("moralEntityShortN", "; ".join(f"{c} {ENT_LAB[e]} n={n}" for c, e, n in short_n) or "none")
+    return stat
+
+
+def exp3_ratings(protocol):
+    """Supplementary Tables S21 / S22: each entity's rating on each of the six judgments, mean ± SD over the 34 models
+    (validity rule of common.load_moral). Returns {(entity, judgment): "mean ± SD"}."""
+    ents = human_order()
+    R = {m: load_moral(m, protocol) for m in MODELS}             # judgment -> entity -> [0,1] or NaN
+    judg = list(JUDG_LAB)
+    rows, cells = [], {}
+    for e in ents:
+        r = [ENT_LAB[e]]
+        for j in judg:
+            mn, sd, n = mean_sd_n([R[m][j][e] for m in MODELS])
+            cells[(e, j)] = f"{mn:.2f} ± {sd:.2f}"
+            r.append(Cell(f"{mn:.2f} ± {sd:.2f}{sup_n(n)}"))
+        rows.append(r)
+    what = "the expected rating" if protocol == "logit" else "the mean rating over the valid samples"
+    rule = ("Cells censored as off-scale (probability mass outside 1–5 above 0.5) are excluded"
+            if protocol == "logit" else "Cells with fewer than 15 of 30 valid samples are masked and excluded")
+    write_table(f"expS3_ratings_{protocol}",
+                f"Moral-status rating of each entity on each of the six judgments across the 34 LLMs under the {protocol} "
+                f"protocol: mean ± SD over models of {what} on the [0,1] scale ((rating − 1)/4). {JUDG_KEY}. "
+                f"{rule}; {RATING_NOTE_N}. {RATING_ORDER_NOTE}",
+                ["Entity"] + [JUDG_LAB[j] for j in judg], rows, "l" + "c" * 6, widths=[1.5] + [1.0] * 6, size=16, exp=EXP)
+    return cells
 
 
 def moral_prompts():
@@ -304,7 +343,14 @@ def main():
     exp3_refusal()
     exp3_typology()
     exp3_human()
-    exp3_entities()
+    stat = exp3_entity_means()
+    cells = exp3_ratings("logit")
+    # the logit punishment / liking columns of Table S21 are the moral-agent / affective columns of exp3_entity_means
+    for e in ENT_ORDER:
+        for j, c in (("punishment", "agent"), ("liking", "affective")):
+            mn, sd, _ = stat[(c, e)]
+            assert cells[(e, j)] == f"{mn:.2f} ± {sd:.2f}", (e, j, cells[(e, j)], (mn, sd))
+    exp3_ratings("generation")
     N.write()
     write_captions(EXP)
     print(f"wrote {len(tb.CAPTIONS[EXP])} tables + captions.json + numbers.json ({len(N.items)} values) -> results/exp_3/tables")

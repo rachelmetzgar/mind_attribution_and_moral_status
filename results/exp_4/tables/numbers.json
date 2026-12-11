@@ -85,14 +85,8 @@
  "exp4BandHighNSet120": "6",
  "exp4MoralAnyAllSet120": "25",
  "exp4TopSet120": "OLMo-2-32B (8), Gemma-2-27B (7), Ministral-3-8B (7)",
- "exp4RCross": "0.26",
- "exp4PCross": "p = .067",
- "exp4MeanCross": "2.3",
- "exp4RangeCross": "0.3 to 7.0",
- "exp4MeanMoralCross": "1.7",
- "exp4NCrossHigh": "1",
- "exp4FamCrossLow": "Qwen",
- "exp4FamCrossLowMean": "1.0",
- "exp4FamCrossHigh": "Mistral",
- "exp4FamCrossHighMean": "3.1"
+ "exp4SetLiving": "100",
+ "exp4SetHuman": "11",
+ "exp4SetArtificial": "6",
+ "exp4SetSupernatural": "3"
 }
