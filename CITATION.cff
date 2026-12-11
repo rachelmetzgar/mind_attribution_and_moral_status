@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "Mind and Moral Status Attribution in Large Language Models (code and data)"
+type: software
+authors:
+  - family-names: Metzgar
+    given-names: Rachel C.
+  - family-names: Keeling
+    given-names: Geoff
+  - family-names: Street
+    given-names: Winnie
+repository-code: "https://github.com/rachelmetzgar/mind_attribution_and_moral_status"
+license: MIT
+date-released: 2026-12-11
+preferred-citation:
+  type: article
+  title: "Mind and Moral Status Attribution in Large Language Models"
+  authors:
+    - family-names: Metzgar
+      given-names: Rachel C.
+    - family-names: Keeling
+      given-names: Geoff
+    - family-names: Street
+      given-names: Winnie
+  year: 2026
+  notes: "In preparation."

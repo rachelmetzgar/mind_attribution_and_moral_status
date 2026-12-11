@@ -1,18 +1,5 @@
 # Mind and Moral Status Attribution in Large Language Models
 
-> **Pre-release status (11 Dec 2026). Remove this box before publishing.**
-> The code and results match the submitted (V5) manuscript (see "Verification"). The repository is
-> private at `github.com/rachelmetzgar/mind_attribution_and_moral_status` until the paper is
-> submitted. Remaining steps: (a) remove this box and switch the repository to public (Settings →
-> Danger zone → Change visibility), so that the Code Availability URL in the paper resolves; (b) in
-> the old repository `github.com/rachelmetzgar/folk_psychology_of_mind` (June 2026 six-model draft)
-> add one README line "superseded by mind_attribution_and_moral_status; this is the June 2026
-> six-model version" and archive it (Settings → Archive, read-only); (c) connect this repository to
-> Zenodo, tag `v1.0.0` and publish a release once the manuscript is submitted, and cite the release
-> DOI in the paper's availability statement; optionally add a `CITATION.cff` (authors, DOI), which is
-> what GitHub shows under "Cite this repository" and what Zenodo reads. Keep the data zips stable
-> (binary, 167 MB per re-zip).
-
 Code and data for
 
 > Metzgar, R. C., Keeling, G., & Street, W. (2026). *Mind and Moral Status Attribution in Large Language Models.* In preparation.
